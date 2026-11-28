@@ -82,10 +82,10 @@
                     <span class="fw-semibold small text-muted text-truncate topbar-title">Smart Placement &amp; Internship Portal</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-light text-dark border d-none d-sm-inline">{{ current_user.name }} &bull; {{ current_user.role|title }}</span>
+                    <span class="badge bg-secondary d-none d-sm-inline">{{ current_user.name }} &bull; {{ current_user.role|title }}</span>
                     <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
                     </form>
                 </div>
             </header>
