@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Jobs &amp; Internships</h1>
+<form method="POST" action="{{ url_for('admin.manage_jobs') }}" class="card card-body shadow-sm mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="company_id" class="form-select form-select-sm" required>
+                {% for c in companies %}<option value="{{ c.company_id }}">{{ c.company_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3"><input type="text" name="title" class="form-control form-control-sm" placeholder="Job Title" required></div>
+        <div class="col-md-2">
+            <select name="type" class="form-select form-select-sm">
+                <option value="internship">Internship</option>
+                <option value="placement">Placement</option>
+            </select>
+        </div>
+        <div class="col-md-2"><input type="number" step="0.01" name="min_cgpa" class="form-control form-control-sm" placeholder="Min CGPA" value="0"></div>
+        <div class="col-md-2"><input type="number" name="max_backlogs" class="form-control form-control-sm" placeholder="Max Backlogs" value="0"></div>
+        <div class="col-md-4"><input type="text" name="allowed_branches" class="form-control form-control-sm" placeholder="Branches (comma-separated, e.g. CSE,IT)"></div>
+        <div class="col-md-3"><input type="number" name="graduation_year" class="form-control form-control-sm" placeholder="Grad Year (optional)"></div>
+        <div class="col-md-3"><input type="text" name="location" class="form-control form-control-sm" placeholder="Location"></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Publish Job</button></div>
+        <div class="col-12"><textarea name="requirements" class="form-control form-control-sm" rows="2" placeholder="JD / Requirements"></textarea></div>
+    </div>
+</form>
+
+<div class="list-group shadow-sm">
+    {% for j in jobs %}
+    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <strong>{{ j.title }}</strong> ({{ j.company.company_name }}) <span class="badge {% if j.status == 'open' %}bg-success{% else %}bg-secondary{% endif %}">{{ j.status }}</span>
+            <div class="small text-muted">Min CGPA: {{ j.min_cgpa }} | Max Backlogs: {{ j.max_backlogs }}</div>
+        </div>
+        {% if j.status == 'open' %}
+        <form method="POST" action="{{ url_for('admin.close_job', job_id=j.job_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Close</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

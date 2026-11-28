@@ -1,0 +1,34 @@
+# Web Framework & Extensions
+Flask==3.1.0
+Flask-Login==0.6.3
+Flask-WTF==1.2.2
+Flask-Limiter==3.10.1
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+WTForms==3.2.1
+email-validator==2.2.0
+
+# Database & Migrations
+SQLAlchemy==2.0.38
+alembic==1.14.1
+PyMySQL==1.1.1
+cryptography==44.0.1
+
+# Security & Environment
+argon2-cffi==23.1.0
+python-dotenv==1.0.1
+bleach==6.2.0
+
+# Background Queue (used in Phase 2+)
+redis==5.2.1
+rq==2.1.0
+
+# PDF Extraction, Generation, NLP & AI (Phase 2-5)
+PyMuPDF==1.25.3
+reportlab==4.3.1
+google-genai==1.10.0
+scikit-learn==1.6.1
+
+# Testing
+pytest==8.3.4
+pytest-cov==6.0.0

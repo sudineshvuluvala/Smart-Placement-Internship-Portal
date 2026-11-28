@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Recruiter Dashboard</h1>
+        <div class="small text-muted">
+            Company: <strong>{{ company.company_name if company else 'Set your company below when posting your first job' }}</strong>
+            {% if recruiter_profile and recruiter_profile.designation %}&bull; {{ recruiter_profile.designation }}{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recruiter Summary Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card h-100">
+            <div class="card-body py-2 px-3">
+                <div class="small text-muted">Jobs Posted</div>
+                <div class="h4 fw-bold mb-0">{{ jobs|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100">
+            <div class="card-body py-2 px-3">
+                <div class="small text-muted">Total Applicants</div>
+                <div class="h4 fw-bold mb-0">{{ applicant_cards|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100">
+            <div class="card-body py-2 px-3">
+                <div class="small text-muted">Students Selected</div>
+                <div class="h4 fw-bold text-success mb-0">{{ total_selected }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100">
+            <div class="card-body py-2 px-3">
+                <div class="small text-muted">Open / Closed Jobs</div>
+                <div class="h4 fw-bold mb-0">
+                    {{ jobs|selectattr('status', 'equalto', 'open')|list|length }} / {{ jobs|selectattr('status', 'equalto', 'closed')|list|length }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Post New Company Job / Internship -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">1. Post Company Job / Internship (Notifies All Students Automatically)</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('recruiter.post_job') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-2">
+                {% if not company %}
+                <div class="col-md-4">
+                    <label for="company_name" class="form-label small">Company Name *</label>
+                    <input type="text" id="company_name" name="company_name" class="form-control form-control-sm" placeholder="e.g. Acme Technologies" required>
+                </div>
+                {% endif %}
+                <div class="col-md-4">
+                    <label for="title" class="form-label small">Role / Job Title *</label>
+                    <input type="text" id="title" name="title" class="form-control form-control-sm" placeholder="e.g. Full Stack Developer" required>
+                </div>
+                <div class="col-md-2">
+                    <label for="type" class="form-label small">Type</label>
+                    <select id="type" name="type" class="form-select form-select-sm">
+                        <option value="internship">Internship</option>
+                        <option value="placement">Placement</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="location" class="form-label small">Location</label>
+                    <input type="text" id="location" name="location" class="form-control form-control-sm" placeholder="Hyderabad / Remote">
+                </div>
+                <div class="col-md-2">
+                    <label for="min_cgpa" class="form-label small">Min CGPA</label>
+                    <input type="number" step="0.01" id="min_cgpa" name="min_cgpa" class="form-control form-control-sm" value="6.50">
+                </div>
+                <div class="col-md-2">
+                    <label for="max_backlogs" class="form-label small">Max Backlogs</label>
+                    <input type="number" id="max_backlogs" name="max_backlogs" class="form-control form-control-sm" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label for="allowed_branches" class="form-label small">Allowed Branches (comma-separated)</label>
+                    <input type="text" id="allowed_branches" name="allowed_branches" class="form-control form-control-sm" placeholder="CSE, IT, ECE (leave blank for all)">
+                </div>
+                <div class="col-md-4">
+                    <label for="graduation_year" class="form-label small">Graduation Year (optional)</label>
+                    <input type="number" id="graduation_year" name="graduation_year" class="form-control form-control-sm" placeholder="e.g. 2026">
+                </div>
+                <div class="col-12">
+                    <label for="requirements" class="form-label small">Job Description &amp; Required Skills *</label>
+                    <textarea id="requirements" name="requirements" class="form-control form-control-sm" rows="3"
+                              placeholder="Required: Python, Flask, React, MySQL, REST APIs, Git. Preferred: Docker." required></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm mt-3">Publish Job &amp; Notify Students</button>
+        </form>
+    </div>
+</div>
+
+<!-- 2. Posted Company Jobs -->
+{% if job_cards %}
+<div class="card mb-4">
+    <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+        <span>2. Your Published Openings ({{ job_cards|length }})</span>
+        <span class="small text-muted fw-normal">Jobs automatically close when selected students reach target openings</span>
+    </div>
+    <div class="list-group list-group-flush small">
+        {% for jc in job_cards %}
+        {% set j = jc.job %}
+        <div class="list-group-item py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <strong class="fs-6">{{ j.title }}</strong>
+                    <span class="text-muted">({{ j.type|title }} &bull; {{ j.location or 'Remote' }})</span>
+                    <div class="text-muted mt-1">
+                        Min CGPA: <strong>{{ j.min_cgpa }}</strong> | Max Backlogs: <strong>{{ j.max_backlogs }}</strong>
+                        {% if j.allowed_branches %}| Branches: <strong>{{ j.allowed_branches|join(', ') }}</strong>{% endif %}
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-light text-dark border">Applicants: {{ jc.applicant_count }}</span>
+                    <span class="badge {% if jc.selected_count > 0 %}bg-success{% else %}bg-secondary{% endif %}">
+                        Selected Students: {{ jc.selected_count }} / {{ jc.target_openings }}
+                    </span>
+                    <span class="badge {% if j.status == 'open' %}bg-success{% else %}bg-danger{% endif %} text-uppercase">
+                        {{ j.status }}
+                    </span>
+                    <form method="POST" action="{{ url_for('recruiter.update_job_status', job_id=j.job_id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% if j.status == 'open' %}
+                        <input type="hidden" name="status" value="closed">
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Mark Closed</button>
+                        {% else %}
+                        <input type="hidden" name="status" value="open">
+                        <button type="submit" class="btn btn-outline-success btn-sm py-0 px-2">Reopen Job</button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            <div class="p-2 rounded border bg-light text-dark" style="max-height: 150px; overflow-y: auto; line-height: 1.55;">
+                {{ j.requirements | format_jd }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 3. Student Applicants, Skill-Match Review & Direct Email -->
+<div class="card">
+    <div class="card-header fw-bold">3. Student Applicants &amp; Resume Skill-Match Review ({{ applicant_cards|length }})</div>
+    <div class="card-body">
+        {% if applicant_cards %}
+            {% for item in applicant_cards %}
+            {% set a = item.app %}
+            <div class="border rounded p-3 mb-3 bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">
+                            {{ item.student.name }} ({{ item.student.email }})
+                            &mdash; <span class="text-primary">{{ item.job.title }}</span>
+                        </h2>
+                        <div class="small text-muted">
+                            Branch: {{ item.profile.branch if item.profile and item.profile.branch else 'N/A' }} |
+                            CGPA: {{ item.profile.cgpa if item.profile and item.profile.cgpa is not none else 'N/A' }} |
+                            Backlogs: {{ item.profile.backlogs if item.profile else 0 }} |
+                            Current Status: <span class="badge bg-primary">{{ a.status }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge {% if item.match_score >= 70 %}bg-success{% elif item.match_score >= 40 %}bg-warning text-dark{% else %}bg-secondary{% endif %} fs-6">
+                            JD Skill Match: {{ item.match_score }}% ({{ item.band }})
+                        </span>
+                        {% if item.resume %}
+                        <a href="{{ url_for('recruiter.view_applicant_resume', application_id=a.application_id) }}" class="btn btn-outline-dark btn-sm">
+                            Download Resume PDF ({{ item.resume.title }})
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="small mb-2">
+                    <strong class="text-success">Matched Skills in Resume:</strong>
+                    {% if item.matched_skills %}
+                        {% for sk in item.matched_skills %}<span class="badge bg-success-subtle text-success border me-1">{{ sk }}</span>{% endfor %}
+                    {% else %}
+                        <span class="text-muted">None detected</span>
+                    {% endif %}
+                    <strong class="ms-2 text-secondary">Not Found in Resume:</strong>
+                    {% if item.missing_skills %}
+                        {% for sk in item.missing_skills %}<span class="badge bg-light text-dark border me-1">{{ sk }}</span>{% endfor %}
+                    {% else %}
+                        <span class="text-muted">All listed skills matched!</span>
+                    {% endif %}
+                </div>
+
+                <div class="row g-2 align-items-end pt-2 border-top">
+                    <div class="col-md-4">
+                        <form method="POST" action="{{ url_for('jobs.update_application_status', application_id=a.application_id) }}" class="d-flex gap-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="status" class="form-select form-select-sm" aria-label="Update status">
+                                {% for st in ('Applied', 'Shortlisted', 'Interview', 'Selected', 'Not Selected') %}
+                                <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Update Status</button>
+                        </form>
+                    </div>
+                    <div class="col-12">
+                        {% if a.status in ('Shortlisted', 'Interview', 'Selected') %}
+                        <form method="POST" action="{{ url_for('recruiter.send_applicant_mail', application_id=a.application_id) }}" class="border rounded p-2 bg-white">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="small fw-semibold mb-2">
+                                Write email to {{ item.student.name }} ({{ item.student.email }}) &mdash; sent from your address {{ current_user.email }}
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Interview Date</label>
+                                    <input type="date" name="interview_date" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Interview Time</label>
+                                    <input type="time" name="interview_time" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Mode</label>
+                                    <select name="interview_mode" class="form-select form-select-sm">
+                                        <option value="">Select mode</option>
+                                        <option>Online</option>
+                                        <option>On-site</option>
+                                        <option>Phone</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Venue / Meeting Link</label>
+                                    <input type="text" name="interview_location" class="form-control form-control-sm" placeholder="Address or link">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-0">Subject</label>
+                                    <input type="text" name="subject" class="form-control form-control-sm" placeholder="Write the subject" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-0">Message</label>
+                                    <textarea name="message" class="form-control form-control-sm" rows="4" placeholder="Write your message to the candidate" required></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">Update status to</label>
+                                    <select name="new_status" class="form-select form-select-sm" aria-label="Set status on email">
+                                        <option value="">Keep current ({{ a.status }})</option>
+                                        <option value="Interview">Interview</option>
+                                        <option value="Selected">Selected</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8 d-flex align-items-end justify-content-end">
+                                    <button type="submit" class="btn btn-success btn-sm">Send Email</button>
+                                </div>
+                            </div>
+                        </form>
+                        {% else %}
+                        <div class="small text-muted">
+                            Shortlist this candidate (Update Status) to write an interview email.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted small mb-0">No student applications received for your company's listings yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

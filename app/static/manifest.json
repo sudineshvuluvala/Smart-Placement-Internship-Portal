@@ -1,0 +1,9 @@
+{
+  "name": "Smart Placement & Internship Portal",
+  "short_name": "PlacementPortal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#0d6efd",
+  "icons": []
+}

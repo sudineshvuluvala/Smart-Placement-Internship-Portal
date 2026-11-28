@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Forgot Password - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Forgot Password</h1>
+                <p class="small text-muted">Enter your registered email address to receive a single-use password reset link.</p>
+                <form method="POST" action="{{ url_for('auth.forgot_password') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Send Reset Link</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

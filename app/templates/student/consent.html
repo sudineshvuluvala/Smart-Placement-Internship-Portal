@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}AI Consent - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-3">AI Processing Consent (Policy v{{ policy_version }})</h1>
+        <p>
+            When you request AI resume analysis, JD optimization, cover letter drafting, or mock interview feedback,
+            the backend sends only the required resume text and job description text to the Google Gemini API.
+            Contact details (email, phone) are masked before transmission.
+        </p>
+        <p class="mb-3">
+            Current Status:
+            {% if active_consent %}
+                <span class="badge bg-success">Consent Granted</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">Consent Not Granted / Withdrawn</span>
+            {% endif %}
+        </p>
+        <form method="POST" action="{{ url_for('student.consent') }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="action" value="grant" class="btn btn-success">Grant Consent</button>
+            <button type="submit" name="action" value="withdraw" class="btn btn-outline-danger">Withdraw Consent</button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Consent History</h2>
+        {% if history %}
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Purpose</th>
+                    <th>Policy Version</th>
+                    <th>Decision</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>{{ item.purpose }}</td>
+                    <td>{{ item.policy_version }}</td>
+                    <td>{{ 'Granted' if item.granted else 'Withdrawn' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0">No consent decisions recorded yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

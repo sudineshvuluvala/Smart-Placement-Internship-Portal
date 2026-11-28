@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}JD Optimizer - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">JD-Based Resume Optimizer</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form id="jd-match-form" data-csrf="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="resume_id" class="form-label">Select Resume</label>
+                    <select class="form-select" id="resume_id" name="resume_id" required>
+                        {% for r in resumes %}
+                            <option value="{{ r.resume_id }}" {% if resume and resume.resume_id == r.resume_id %}selected{% endif %}>
+                                {{ r.title }} (v{{ r.version }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="role" class="form-label">Target Role</label>
+                    <input type="text" class="form-control" id="role" name="role" value="{{ jd.role if jd else '' }}" placeholder="e.g. Backend Engineering Intern" required>
+                </div>
+                <div class="col-12">
+                    <label for="jd_text" class="form-label">Paste Job Description</label>
+                    <textarea class="form-control" id="jd_text" name="jd_text" rows="6" required>{{ jd.description if jd else '' }}</textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3" {% if not resumes %}disabled{% endif %}>
+                Compare Resume &amp; JD
+            </button>
+            {% if not resumes %}
+                <span class="ms-2 small text-danger">Upload a resume first.</span>
+            {% endif %}
+        </form>
+        <div id="jd-match-status" class="d-none" role="status"></div>
+    </div>
+</div>
+
+{% if report %}
+{% set bd = report.score_breakdown_json %}
+<div class="row g-4 mb-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Weighted Match Score</h2>
+                <p class="display-5 fw-bold mb-1">{{ bd.total_score }}% <span class="fs-5 badge bg-primary">{{ bd.band }}</span></p>
+                <p class="small text-muted">{{ bd.disclaimer }}</p>
+                <a href="{{ url_for('skill_gap.view_report', report_id=report.report_id) }}" class="btn btn-outline-primary btn-sm mb-2">View Skill-Gap Report &amp; 4-Week Roadmap</a>
+                {% if bd.redistributed_note %}
+                    <div class="alert alert-info py-2 small">{{ bd.redistributed_note }}</div>
+                {% endif %}
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Required Skills ({{ bd.weights.required }}%)</span>
+                        <span>{{ bd.components.required.matched }}/{{ bd.components.required.total }} ({{ bd.components.required.points }} pts)</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Preferred Skills ({{ bd.weights.preferred }}%)</span>
+                        <span>{{ bd.components.preferred.matched }}/{{ bd.components.preferred.total }} ({{ bd.components.preferred.points }} pts)</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Qualifications ({{ bd.weights.qualifications }}%)</span>
+                        <span>{{ bd.components.qualifications.matched }}/{{ bd.components.qualifications.total }} ({{ bd.components.qualifications.points }} pts)</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Experience ({{ bd.weights.experience }}%)</span>
+                        <span>{{ bd.components.experience.score }} ({{ bd.components.experience.points }} pts)</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between text-muted">
+                        <span>TF-IDF Similarity (related, not exact)</span>
+                        <span>{{ bd.tfidf_related_similarity_pct }}%</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Skill Coverage</h2>
+                <h3 class="h6 text-success mt-3">Matched Skills</h3>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    {% for s in report.gaps_json.matched_required + report.gaps_json.matched_preferred %}
+                        <span class="badge bg-success">{{ s.canonical_name }}</span>
+                    {% else %}
+                        <span class="text-muted small">None matched yet.</span>
+                    {% endfor %}
+                </div>
+
+                <h3 class="h6 text-warning-emphasis">Not Found in Resume</h3>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for s in report.gaps_json.not_found_required + report.gaps_json.not_found_preferred %}
+                        <span class="badge bg-warning text-dark">{{ s.canonical_name }}</span>
+                    {% else %}
+                        <span class="text-muted small">All listed JD skills found in resume!</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if analysis and analysis.suggestions %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Truthful Optimization Suggestions (Accept / Reject)</h2>
+        {% for sug in analysis.suggestions %}
+        <div class="border rounded p-3 mb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <strong>{{ sug.section }} <span class="badge bg-secondary">{{ sug.status }}</span></strong>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success btn-sm suggestion-action-btn"
+                            data-suggestion-id="{{ sug.suggestion_id }}" data-action="accept" data-csrf="{{ csrf_token() }}">Accept</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm suggestion-action-btn"
+                            data-suggestion-id="{{ sug.suggestion_id }}" data-action="reject" data-csrf="{{ csrf_token() }}">Reject</button>
+                </div>
+            </div>
+            {% if sug.original_text %}<div class="small text-muted">Original: {{ sug.original_text }}</div>{% endif %}
+            <div class="small">Suggested: {{ sug.suggested_text }}</div>
+            <div class="small text-muted">Reason: {{ sug.reason }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if resume %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">
+            Before / After View
+            {% if after_score %}
+                <span class="badge bg-success ms-2">Updated Score: {{ after_score.total_score }}% ({{ after_score.band }})</span>
+            {% endif %}
+        </h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h3 class="h6 text-muted">Original Resume Text</h3>
+                <pre class="bg-light p-3 border rounded small" style="white-space: pre-wrap;">{{ resume.parsed_text }}</pre>
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6 text-muted">With Accepted Edits</h3>
+                <pre class="bg-light p-3 border rounded small" style="white-space: pre-wrap;">{{ optimized_text }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/jd_optimizer.js') }}"></script>
+{% endblock %}

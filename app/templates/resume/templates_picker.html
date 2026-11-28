@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Select Your Resume Template - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <div class="text-uppercase small fw-bold text-muted">Resume Builder</div>
+    <h1 class="h3 fw-bold mb-1">Select a Resume Layout Template</h1>
+    <p class="small text-muted mb-0">
+        All templates produce selectable-text A4 PDFs and support direct editing on the preview sheet.
+    </p>
+</div>
+
+<div class="row g-4">
+    <!-- 1. Classic ATS Standard -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 {% if selected_template == 'classic' %}border-primary border-2{% endif %}">
+            <div class="template-card-thumb">
+                <span class="badge bg-success position-absolute top-0 start-0 m-3">100% ATS Pass Rate</span>
+                <div class="template-mini-sheet">
+                    <div class="text-center fw-bold">ALEX RIVERA</div>
+                    <div class="text-center text-primary mb-1" style="font-size:0.45rem;">FULL STACK WEB DEVELOPER</div>
+                    <hr class="my-1">
+                    <div class="fw-bold text-primary">PROFESSIONAL SUMMARY</div>
+                    <div class="text-muted mb-1">Results-driven developer skilled in Python, Flask, React, and MySQL.</div>
+                    <div class="fw-bold text-primary">TECHNICAL SKILLS &amp; TOOLS</div>
+                    <div class="text-muted mb-1">Python &bull; JavaScript &bull; React &bull; SQL &bull; Docker</div>
+                    <div class="fw-bold text-primary">PROJECTS &amp; EXPERIENCE</div>
+                    <div class="text-muted">&bull; Built scalable web applications and REST APIs.</div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 fw-bold mb-0">Classic ATS Standard</h2>
+                <div class="small text-primary fw-semibold mb-2">Recruiter Standard Single Column</div>
+                <p class="small text-muted">The gold standard for ATS keyword parsers. Clean, highly readable, and favored by corporate recruiters.</p>
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li><span class="text-success fw-bold">&#10003;</span> Single-column structure</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> Recruiter favorite layout</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> Zero formatting errors in ATS scanners</li>
+                </ul>
+                <a href="{{ url_for('resume.builder', template='classic') }}" class="btn {% if selected_template == 'classic' %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 mt-auto">
+                    Select &amp; Start Building &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modern 2-Column Sidebar -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 {% if selected_template == 'modern_sidebar' %}border-primary border-2{% endif %}">
+            <div class="template-card-thumb">
+                <span class="badge bg-primary position-absolute top-0 start-0 m-3">Most Popular</span>
+                <div class="template-mini-sheet p-0 d-flex overflow-hidden">
+                    <div style="width:36%;background:#0f172a;color:#fff;padding:0.65rem;">
+                        <div class="fw-bold" style="font-size:0.6rem;">Alex Rivera</div>
+                        <div style="color:#38bdf8;font-size:0.42rem;" class="mb-2">FULL STACK DEV</div>
+                        <div class="fw-bold" style="color:#38bdf8;font-size:0.42rem;">CONTACT</div>
+                        <div class="text-white-50 mb-2" style="font-size:0.4rem;">alex@edu.in<br>GitHub / LinkedIn</div>
+                        <div class="fw-bold" style="color:#38bdf8;font-size:0.42rem;">TECH STACK</div>
+                        <div class="text-white-50" style="font-size:0.4rem;">Python, React, Flask, MySQL</div>
+                    </div>
+                    <div style="width:64%;padding:0.65rem;">
+                        <div class="fw-bold text-dark">PROFESSIONAL SUMMARY</div>
+                        <div class="text-muted mb-1">Full-stack engineer experienced in building web apps.</div>
+                        <div class="fw-bold text-dark">FEATURED PROJECTS</div>
+                        <div class="text-muted mb-1">&bull; Smart Placement Portal with AI JD Matcher.</div>
+                        <div class="fw-bold text-dark">EXPERIENCE</div>
+                        <div class="text-muted">&bull; Software Engineering Intern</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 fw-bold mb-0">Modern 2-Column Sidebar</h2>
+                <div class="small text-primary fw-semibold mb-2">Navy Tech Split View</div>
+                <p class="small text-muted">Features a dark navy sidebar for contact, education &amp; skills with a crisp white main column for projects and experience.</p>
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li><span class="text-success fw-bold">&#10003;</span> Dark navy sidebar column</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> Sky blue tech highlights</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> Compact high-density layout</li>
+                </ul>
+                <a href="{{ url_for('resume.builder', template='modern_sidebar') }}" class="btn {% if selected_template == 'modern_sidebar' %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 mt-auto">
+                    Use Selected Template &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Minimalist Tech Stack -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 {% if selected_template == 'modern_clean' %}border-primary border-2{% endif %}">
+            <div class="template-card-thumb">
+                <span class="badge bg-dark position-absolute top-0 start-0 m-3">Developer Choice</span>
+                <div class="template-mini-sheet">
+                    <div class="fw-bold">Alex Rivera</div>
+                    <div class="text-primary fw-bold mb-1" style="font-size:0.45rem;">FULL STACK WEB DEVELOPER</div>
+                    <hr class="my-1">
+                    <div class="fw-bold text-primary">01. ABOUT &amp; SUMMARY</div>
+                    <div class="text-muted mb-1">Passionate software engineer building clean APIs.</div>
+                    <div class="fw-bold text-primary">02. SKILLS &amp; TECHNOLOGIES</div>
+                    <div class="text-muted mb-1">[Python] [JavaScript] [React] [MySQL] [Docker]</div>
+                    <div class="fw-bold text-primary">03. PROJECTS</div>
+                    <div class="text-muted">&bull; Engineered automated placement workflows.</div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 fw-bold mb-0">Minimalist Tech Stack</h2>
+                <div class="small text-primary fw-semibold mb-2">Clean Monospaced Technical Design</div>
+                <p class="small text-muted">Engineered with bordered skill pills and clean high-contrast cobalt section dividers.</p>
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li><span class="text-success fw-bold">&#10003;</span> Bordered skill pills</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> High-contrast section headers</li>
+                    <li><span class="text-success fw-bold">&#10003;</span> Direct in-place PDF editing</li>
+                </ul>
+                <a href="{{ url_for('resume.builder', template='modern_clean') }}" class="btn {% if selected_template == 'modern_clean' %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 mt-auto">
+                    Select &amp; Start Building &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Executive Compact -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="template-card-thumb">
+                <span class="badge bg-secondary position-absolute top-0 start-0 m-3">Executive</span>
+                <div class="template-mini-sheet">
+                    <div class="p-2 mb-1 text-white text-center rounded-1" style="background:#16a34a;">
+                        <div class="fw-bold">Alex Rivera</div>
+                        <div style="font-size:0.42rem;">SOFTWARE ENGINEER</div>
+                    </div>
+                    <div class="fw-bold" style="color:#16a34a;">EXECUTIVE SUMMARY</div>
+                    <div class="text-muted mb-1">High-density 1-page format for campus drives.</div>
+                    <div class="fw-bold" style="color:#16a34a;">CORE COMPETENCIES</div>
+                    <div class="text-muted">Python &bull; SQL &bull; System Design</div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 fw-bold mb-0">Executive Compact</h2>
+                <div class="small text-success fw-semibold mb-2">High-Density 1-Page Format</div>
+                <p class="small text-muted">Optimized spacing to fit extensive projects, internships, and certifications onto a single A4 page.</p>
+                <a href="{{ url_for('resume.builder', template='compact') }}" class="btn btn-outline-primary w-100 mt-auto">
+                    Select &amp; Start Building &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Creative Developer -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="template-card-thumb">
+                <span class="badge bg-secondary position-absolute top-0 start-0 m-3">Creative</span>
+                <div class="template-mini-sheet">
+                    <div class="p-2 mb-1 text-white rounded-2" style="background:#0f766e;">
+                        <div class="fw-bold">Alex Rivera</div>
+                        <div style="font-size:0.42rem;color:#ccfbf1;">FULL STACK DEVELOPER</div>
+                    </div>
+                    <div class="fw-bold" style="color:#0f766e;">PROFILE SUMMARY</div>
+                    <div class="text-muted mb-1">Modern teal accent header for product &amp; UI roles.</div>
+                    <div class="fw-bold" style="color:#0f766e;">PROJECTS &amp; STACK</div>
+                    <div class="text-muted">React &bull; TypeScript &bull; Flask &bull; REST APIs</div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 fw-bold mb-0">Creative Developer</h2>
+                <div class="small fw-semibold mb-2" style="color:#0f766e;">Modern Product &amp; Frontend Accent</div>
+                <p class="small text-muted">Features teal section accents while preserving single-column ATS text extractability.</p>
+                <a href="{{ url_for('resume.builder', template='creative') }}" class="btn btn-outline-primary w-100 mt-auto">
+                    Select &amp; Start Building &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

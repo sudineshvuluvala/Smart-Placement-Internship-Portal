@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">
+            {{ resume.title }}
+            <span class="badge bg-secondary">v{{ resume.version }}</span>
+            {% if resume.source == 'uploaded' %}
+            <span class="badge bg-success">Default Local Resume</span>
+            {% endif %}
+        </h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('jobs.opportunities', resume_id=resume.resume_id) }}" class="btn btn-success btn-sm">Compare with Jobs &amp; Apply</a>
+        <a href="{{ url_for('resume.builder', resume_id=resume.resume_id) }}" class="btn btn-primary btn-sm">Edit in Live PDF Studio</a>
+        <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm">New Resume (Builder)</a>
+        <a href="{{ url_for('resume.export_pdf', resume_id=resume.resume_id) }}" class="btn btn-outline-dark btn-sm">Export PDF</a>
+        <a href="{{ url_for('resume.list_resumes') }}" class="btn btn-outline-secondary btn-sm">Back to Resumes</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Extracted Text &amp; Correction</h2>
+                <form method="POST" action="{{ url_for('resume.view_resume', resume_id=resume.resume_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{ resume.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="parsed_text" class="form-label">Extracted Text (edit if any parsing errors occurred)</label>
+                        <textarea class="form-control font-monospace" id="parsed_text" name="parsed_text" rows="12" required>{{ resume.parsed_text or '' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Corrections</button>
+                </form>
+
+                {% if resume.content_json %}
+                <hr>
+                <h3 class="h6">Detected Sections</h3>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for sec in resume.content_json.keys() %}
+                        <span class="badge bg-light text-dark border">{{ sec }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h5 mb-2">Gemini AI Resume Analysis</h2>
+                <p class="small text-muted">Feedback is advisory guidance only. Contact details are masked before sending to Gemini.</p>
+                {% if ai_consent %}
+                    <button id="run-analysis-btn" type="button" class="btn btn-success"
+                            data-resume-id="{{ resume.resume_id }}"
+                            data-csrf="{{ csrf_token() }}">
+                        Run AI Resume Analysis
+                    </button>
+                {% else %}
+                    <div class="alert alert-warning mb-0">
+                        You must <a href="{{ url_for('student.consent') }}">grant AI consent</a> before running Gemini analysis.
+                    </div>
+                {% endif %}
+                <div id="analysis-status" class="d-none" role="status"></div>
+                <form method="POST" action="{{ url_for('resume.ats_check', resume_id=resume.resume_id) }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-dark btn-sm">Run ATS-Friendliness Check</button>
+                </form>
+            </div>
+        </div>
+
+        {% if ats_check %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h3 class="h6">ATS-Friendliness Guidance: <span class="badge bg-primary">{{ ats_check.score }}/100</span></h3>
+                <p class="small text-muted mb-2">Advisory guidance only; does not claim to reproduce any vendor's ATS.</p>
+                <ul class="list-unstyled small mb-0">
+                    {% for f in ats_check.findings_json %}
+                    <li class="mb-1"><strong>[{{ f.result|upper }}]</strong> {{ f.check }}: {{ f.detail }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if analysis %}
+        {% set fb = analysis.feedback_json %}
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="h5">Latest Feedback <small class="text-muted">({{ analysis.model_name }})</small></h3>
+                <p>{{ fb.overall_summary }}</p>
+
+                {% if fb.strengths %}
+                <h4 class="h6 text-success">Strengths</h4>
+                <ul>{% for s in fb.strengths %}<li>{{ s }}</li>{% endfor %}</ul>
+                {% endif %}
+
+                {% if fb.issues %}
+                <h4 class="h6 text-danger">Issues</h4>
+                <ul>
+                    {% for iss in fb.issues %}
+                    <li><strong>[{{ iss.section }} - {{ iss.severity }}]</strong> {{ iss.detail }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if fb.suggestions %}
+                <h4 class="h6 text-primary">Suggested Edits</h4>
+                {% for sug in fb.suggestions %}
+                <div class="border rounded p-2 mb-2 bg-light">
+                    <div class="small fw-bold">{{ sug.section }} (Priority {{ sug.priority }})</div>
+                    {% if sug.original %}<div class="small text-muted">Original: {{ sug.original }}</div>{% endif %}
+                    <div class="small">Suggested: {{ sug.suggested }}</div>
+                    <div class="small text-muted">Reason: {{ sug.reason }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% if fb.missing_information %}
+                <h4 class="h6">Missing Information (add if accurate)</h4>
+                <ul>{% for m in fb.missing_information %}<li>{{ m }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Administrative Audit Logs</h1>
+<div class="card">
+    <div class="card-body p-0">
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Time (UTC)</th>
+                        <th>Actor ID</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th class="pe-3">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in logs %}
+                    <tr>
+                        <td class="ps-3">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ l.actor_id }}</td>
+                        <td><code>{{ l.action }}</code></td>
+                        <td>{{ l.entity }} ({{ l.entity_id }})</td>
+                        <td class="pe-3">{{ l.details }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-3 small text-muted">No audit logs recorded yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Student Profile - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h4 fw-bold mb-1">Academic &amp; Career Profile</h1>
+                <div class="small text-muted">
+                    Fill in your details below, then choose to either <strong>Use Default Resume</strong> (auto-generated from your profile) or <strong>Create New Resume</strong> in the Resume Builder.
+                </div>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('student.profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="college" class="form-label">College / Institution</label>
+                    <input type="text" class="form-control" id="college" name="college" value="{{ profile.college or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="degree" class="form-label">Degree</label>
+                    <input type="text" class="form-control" id="degree" name="degree" value="{{ profile.degree or '' }}" placeholder="e.g. B.Tech">
+                </div>
+                <div class="col-md-3">
+                    <label for="branch" class="form-label">Branch</label>
+                    <input type="text" class="form-control" id="branch" name="branch" value="{{ profile.branch or '' }}" placeholder="e.g. CSE">
+                </div>
+                <div class="col-md-3">
+                    <label for="graduation_year" class="form-label">Graduation Year</label>
+                    <input type="number" class="form-control" id="graduation_year" name="graduation_year" value="{{ profile.graduation_year or '' }}" min="2000" max="2100">
+                </div>
+                <div class="col-md-3">
+                    <label for="cgpa" class="form-label">CGPA (0.00 - 10.00)</label>
+                    <input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa" name="cgpa" value="{{ profile.cgpa if profile.cgpa is not none else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="backlogs" class="form-label">Active Backlogs</label>
+                    <input type="number" min="0" class="form-control" id="backlogs" name="backlogs" value="{{ profile.backlogs }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="text" class="form-control" id="phone" name="phone" value="{{ profile.phone or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="linkedin_url" class="form-label">LinkedIn URL</label>
+                    <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" value="{{ profile.linkedin_url or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="github_url" class="form-label">GitHub URL</label>
+                    <input type="url" class="form-control" id="github_url" name="github_url" value="{{ profile.github_url or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="portfolio_url" class="form-label">Portfolio URL</label>
+                    <input type="url" class="form-control" id="portfolio_url" name="portfolio_url" value="{{ profile.portfolio_url or '' }}">
+                </div>
+                <div class="col-12">
+                    <label for="interests" class="form-label">Career Interests &amp; Key Skills (comma-separated)</label>
+                    <textarea class="form-control" id="interests" name="interests" rows="2" placeholder="e.g. Python, Flask, React, SQL, Machine Learning">{{ profile.interests or '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Two-Option Resume Choice While Filling Details -->
+            <div class="border rounded p-3 mt-4 bg-light">
+                <div class="fw-bold small text-uppercase text-muted mb-2">Choose Your Resume Option</div>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <div class="p-2 border rounded bg-white h-100">
+                            <div class="fw-semibold small mb-1">Option 1: Use Default Student Resume</div>
+                            <div class="small text-muted mb-2">
+                                Automatically fills a complete ATS-safe resume (Summary, Education, Skills, Projects &amp; Internship) from your profile details.
+                            </div>
+                            <button type="submit" name="resume_option" value="use_default" class="btn btn-primary btn-sm w-100">
+                                Save Details &amp; Use Default Resume
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="p-2 border rounded bg-white h-100">
+                            <div class="fw-semibold small mb-1">Option 2: Create a New Resume</div>
+                            <div class="small text-muted mb-2">
+                                Opens a fresh step-by-step Resume Builder so you can write your own custom sections from scratch with live PDF preview.
+                            </div>
+                            <button type="submit" name="resume_option" value="create_new" class="btn btn-outline-primary btn-sm w-100">
+                                Save Details &amp; Create New Resume in Builder
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                            Save Profile Only
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Cover Letter Generator - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Truthful Cover Letter Generator</h1>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('interview.cover_letter') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="resume_id" class="form-label">Select Resume</label>
+                    <select class="form-select" id="resume_id" name="resume_id" required>
+                        {% for r in resumes %}<option value="{{ r.resume_id }}">{{ r.title }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="role" class="form-label">Target Role</label>
+                    <input type="text" class="form-control" id="role" name="role" value="{{ role_title }}" required>
+                </div>
+                <div class="col-12">
+                    <label for="jd_text" class="form-label">Job Description</label>
+                    <textarea class="form-control" id="jd_text" name="jd_text" rows="4" required></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3" {% if not resumes %}disabled{% endif %}>Generate Draft</button>
+        </form>
+    </div>
+</div>
+
+{% if draft %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5">Editable Draft (Approve Before Saving)</h2>
+        <form method="POST" action="{{ url_for('interview.save_cover_letter') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="jd_id" value="{{ jd_id }}">
+            <textarea class="form-control mb-3" name="content" rows="10" required>{{ draft }}</textarea>
+            <button type="submit" class="btn btn-success">Approve &amp; Save Cover Letter</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if saved_letters %}
+<h2 class="h5">Saved Cover Letters</h2>
+{% for cl in saved_letters %}
+<div class="card shadow-sm mb-2"><div class="card-body small"><pre class="mb-0" style="white-space:pre-wrap;">{{ cl.content }}</pre></div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

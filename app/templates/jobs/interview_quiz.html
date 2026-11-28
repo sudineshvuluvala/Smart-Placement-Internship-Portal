@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Interview Quiz - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-1">Interview Quiz</h1>
+<div class="small text-muted mb-3">Practice common fresher interview questions. Pick a topic, answer, and read the explanation.</div>
+
+<div id="quiz-root" data-src="{{ url_for('static', filename='data/questions.json') }}">
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label for="quiz-topic" class="form-label small mb-1">Topic</label>
+                <select id="quiz-topic" class="form-select form-select-sm"></select>
+            </div>
+            <button id="quiz-start" type="button" class="btn btn-primary btn-sm">Start Quiz</button>
+        </div>
+    </div>
+
+    <div id="quiz-card" class="card d-none">
+        <div class="card-header d-flex justify-content-between">
+            <span id="quiz-progress">Question 1</span>
+            <span id="quiz-score" class="fw-semibold">Score: 0</span>
+        </div>
+        <div class="card-body">
+            <p id="quiz-question" class="fw-semibold"></p>
+            <div id="quiz-options"></div>
+            <div id="quiz-explain" class="small p-2 rounded border bg-light d-none"></div>
+            <button id="quiz-next" type="button" class="btn btn-outline-primary btn-sm mt-3 d-none">Next</button>
+        </div>
+    </div>
+
+    <div id="quiz-result" class="card d-none">
+        <div class="card-body text-center">
+            <h2 class="h5">Quiz Complete</h2>
+            <p id="quiz-final" class="mb-3"></p>
+            <button id="quiz-again" type="button" class="btn btn-primary btn-sm">Try Another Round</button>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Studio Header + 7-Step Wizard -->
+    <div class="col-lg-5">
+        <!-- Studio Header Card -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h1 class="h5 fw-bold mb-0">Resume Builder</h1>
+                        <span class="badge bg-light text-secondary border">ATS-Compatible</span>
+                    </div>
+                    <a href="{{ url_for('resume.list_resumes') }}" class="text-decoration-none small text-secondary">All Resumes</a>
+                </div>
+
+                <!-- Two Options While Filling Details: Option 1 (Use Default Resume) vs Option 2 (Create New Resume) -->
+                <div class="border rounded p-2 mb-3 bg-light" id="resume-choice-bar"
+                     data-default-resume='{{ (default_content or content) | tojson }}'>
+                    <div class="small fw-bold text-uppercase text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                        Choose How to Fill Your Resume
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <button type="button" id="opt-use-default-btn"
+                                    class="btn btn-sm w-100 text-start {% if active_mode != 'new' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                <div class="fw-bold">1. Use Default Resume</div>
+                                <div style="font-size: 0.72rem; opacity: 0.9;">Auto-fill complete student resume</div>
+                            </button>
+                        </div>
+                        <div class="col-sm-6">
+                            <button type="button" id="opt-create-new-btn"
+                                    class="btn btn-sm w-100 text-start {% if active_mode == 'new' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                <div class="fw-bold">2. Create a New Resume</div>
+                                <div style="font-size: 0.72rem; opacity: 0.9;">Build step-by-step with Resume Builder</div>
+                            </button>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="mt-2 d-flex justify-content-between align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <span class="small text-muted" style="font-size: 0.75rem;">Want to save &amp; apply immediately with the default resume?</span>
+                        <button type="submit" class="btn btn-success btn-sm py-0 px-2">Save Default Resume Now</button>
+                    </form>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <button type="button" id="builder-ats-ai-btn" class="btn btn-outline-dark btn-sm"
+                            data-csrf="{{ csrf_token() }}" data-resume-id="{{ resume.resume_id if resume else '' }}">
+                        Check ATS Score with AI
+                    </button>
+                    <button type="button" id="open-key-modal-btn" class="btn btn-outline-secondary btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#geminiKeyModal">
+                        Key
+                    </button>
+                    <button type="button" id="reset-builder-btn" class="btn btn-link btn-sm text-danger text-decoration-none p-0 ms-1">Reset</button>
+                </div>
+
+                <form id="builder-main-form" method="POST" action="{{ url_for('resume.builder', resume_id=resume.resume_id if resume else None) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-sm-7">
+                            <label for="title" class="form-label small text-muted mb-1">Resume Version Title *</label>
+                            <input type="text" class="form-control form-control-sm" id="title" name="title" value="{{ title }}" required>
+                        </div>
+                        <div class="col-sm-5">
+                            <label for="template_name" class="form-label small text-muted mb-1">Choose Template</label>
+                            <select class="form-select form-select-sm" id="template_name" name="template_name">
+                                {% for t in templates %}
+                                <option value="{{ t.template_name }}" {% if content.get('template_name') == t.template_name %}selected{% endif %}>
+                                    {{ t.template_name.replace('_', ' ').title() }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" id="open-jd-tailor-btn" class="btn btn-primary btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#jdTailorModal">
+                            AI Tailor to JD
+                        </button>
+                        <button type="button" id="fullscreen-preview-btn" class="btn btn-outline-primary btn-sm">Full Screen</button>
+                        <button type="submit" name="export_after_save" value="1" class="btn btn-primary btn-sm ms-auto">Export PDF</button>
+                    </div>
+
+                    <!-- 7-Step Progress Card -->
+                    <div class="border rounded-3 p-3 my-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span id="step-title-label" class="small fw-bold text-primary">Step 1 of 7: Contact (Personal Info)</span>
+                            <span id="step-pct-badge" class="badge bg-primary">14% Completed</span>
+                        </div>
+                        <div class="stepper-segments" id="stepper-segments">
+                            {% for i in range(1, 8) %}
+                            <div class="stepper-seg {% if i == 1 %}active{% endif %}" data-seg="{{ i }}"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="stepper-pills" id="stepper-pills">
+                            <button type="button" class="step-pill active" data-step="1">1 Contact</button>
+                            <button type="button" class="step-pill" data-step="2">2 Skills</button>
+                            <button type="button" class="step-pill" data-step="3">3 Education</button>
+                            <button type="button" class="step-pill" data-step="4">4 Projects</button>
+                            <button type="button" class="step-pill" data-step="5">5 Experience</button>
+                            <button type="button" class="step-pill" data-step="6">6 Summary</button>
+                            <button type="button" class="step-pill" data-step="7">7 Export</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Contact -->
+                    <div class="wizard-step" data-step="1">
+                        <h2 class="h6 fw-bold mb-1">Personal &amp; Contact Details</h2>
+                        <p class="small text-muted mb-3">Your full name, contact information, and developer portfolio links.</p>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label for="full_name" class="form-label small">Full Name *</label>
+                                <input type="text" class="form-control form-control-sm" id="full_name" name="full_name" value="{{ content.get('full_name', '') }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="email" class="form-label small">Email Address *</label>
+                                <input type="email" class="form-control form-control-sm" id="email" name="email" value="{{ content.get('email', '') }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="phone" class="form-label small">Phone Number</label>
+                                <input type="text" class="form-control form-control-sm" id="phone" name="phone" value="{{ content.get('phone', '') }}">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="links" class="form-label small">GitHub / LinkedIn / Portfolio</label>
+                                <input type="text" class="form-control form-control-sm" id="links" name="links" value="{{ content.get('links', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Skills -->
+                    <div class="wizard-step d-none" data-step="2">
+                        <h2 class="h6 fw-bold mb-1">Technical Skills &amp; Stack</h2>
+                        <p class="small text-muted mb-2">Click quick tags to add or type your comma-separated skills.</p>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for tag in ('Python', 'JavaScript', 'SQL', 'Flask', 'React', 'Git', 'Docker', 'MySQL', 'REST APIs') %}
+                            <button type="button" class="skill-tag-btn" data-skill="{{ tag }}">+ {{ tag }}</button>
+                            {% endfor %}
+                        </div>
+                        <label for="skills" class="form-label small">Skills *</label>
+                        <textarea class="form-control form-control-sm" id="skills" name="skills" rows="4" required>{{ content.get('skills', '') }}</textarea>
+                    </div>
+
+                    <!-- Step 3: Education -->
+                    <div class="wizard-step d-none" data-step="3">
+                        <h2 class="h6 fw-bold mb-1">Education &amp; Qualifications</h2>
+                        <p class="small text-muted mb-2">Your degree, institution, graduation timeline, and CGPA.</p>
+                        <label for="education" class="form-label small">Education *</label>
+                        <textarea class="form-control form-control-sm" id="education" name="education" rows="4" required>{{ content.get('education', '') }}</textarea>
+                    </div>
+
+                    <!-- Step 4: Projects -->
+                    <div class="wizard-step d-none" data-step="4">
+                        <h2 class="h6 fw-bold mb-1">Projects &amp; Capstone Work</h2>
+                        <p class="small text-muted mb-2">State your contribution, tools used, and measurable outcome.</p>
+                        <label for="projects" class="form-label small">Projects</label>
+                        <textarea class="form-control form-control-sm" id="projects" name="projects" rows="5">{{ content.get('projects', '') }}</textarea>
+                    </div>
+
+                    <!-- Step 5: Experience -->
+                    <div class="wizard-step d-none" data-step="5">
+                        <h2 class="h6 fw-bold mb-1">Work &amp; Internship Experience</h2>
+                        <p class="small text-muted mb-2">Internships, freelance roles, or relevant part-time work.</p>
+                        <label for="experience" class="form-label small">Experience / Internships</label>
+                        <textarea class="form-control form-control-sm" id="experience" name="experience" rows="5">{{ content.get('experience', '') }}</textarea>
+                    </div>
+
+                    <!-- Step 6: Summary & Certificates -->
+                    <div class="wizard-step d-none" data-step="6">
+                        <h2 class="h6 fw-bold mb-1">Professional Summary &amp; Certificates</h2>
+                        <div class="mb-2">
+                            <label for="summary" class="form-label small">Summary</label>
+                            <textarea class="form-control form-control-sm" id="summary" name="summary" rows="3">{{ content.get('summary', '') }}</textarea>
+                        </div>
+                        <div>
+                            <label for="certificates" class="form-label small">Certificates &amp; Achievements</label>
+                            <textarea class="form-control form-control-sm" id="certificates" name="certificates" rows="3">{{ content.get('certificates', '') }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 7: Review & Export -->
+                    <div class="wizard-step d-none" data-step="7">
+                        <div class="text-center py-2">
+                            <h2 class="h6 fw-bold text-success mb-1">Resume Ready to Save &amp; Export!</h2>
+                            <p class="small text-muted mb-3">Save your resume version or export a clean, ATS-safe PDF.</p>
+                            <div class="d-flex justify-content-center flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm">Save Resume</button>
+                                {% if resume %}
+                                <button type="submit" name="save_as_new" value="1" class="btn btn-outline-primary btn-sm">Save as New Version</button>
+                                <a href="{{ url_for('resume.export_pdf', resume_id=resume.resume_id) }}" class="btn btn-success btn-sm">Export PDF</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stepper Footer -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <button type="button" id="prev-step-btn" class="btn btn-outline-secondary btn-sm" disabled>&larr; Previous</button>
+                        <span id="footer-step-text" class="small text-muted">Step 1 of 7</span>
+                        <button type="button" id="next-step-btn" class="btn btn-primary btn-sm">Next Step &rarr;</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Dark Slate Live PDF Studio -->
+    <div class="col-lg-7">
+        <div id="preview-studio-shell" class="preview-studio-shell">
+            <div class="preview-studio-header">
+                <div>
+                    <div class="fw-bold small">Live Real-Time PDF Studio</div>
+                    <div class="text-white-50" style="font-size: 0.75rem;">Interactive Editable A4 Sheet &bull; ATS-Safe Layout</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" id="close-fullscreen-btn" class="btn btn-outline-light btn-sm d-none">Exit Full Screen</button>
+                    <button type="button" id="studio-save-btn" class="btn btn-outline-light btn-sm">Save Edits</button>
+                    <button type="button" id="studio-export-btn" class="btn btn-primary btn-sm">Export PDF</button>
+                </div>
+            </div>
+            <div class="preview-studio-subbar">
+                <span><strong>Direct Edit Mode:</strong> Click any heading, skill, or paragraph on the white PDF sheet below to edit directly.</span>
+                <span class="badge bg-success">Synced</span>
+            </div>
+            <div class="preview-studio-canvas">
+                <div id="resume-live-preview" class="resume-paper-preview"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ATS + AI Score Results Panel -->
+<div class="modal fade" id="atsResultModal" tabindex="-1" aria-labelledby="atsResultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="atsResultModalLabel">ATS-Friendliness &amp; AI Review</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="ats-result-body">
+                <p class="text-muted">Evaluating resume...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configure Google Gemini API Key Modal -->
+<div class="modal fade" id="geminiKeyModal" tabindex="-1" aria-labelledby="geminiKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-body p-4">
+                <h2 class="h5 fw-bold mb-2" id="geminiKeyModalLabel">Configure Google Gemini API Key</h2>
+                <p class="small text-muted mb-3" id="gemini-key-modal-desc">
+                    Paste your Google Gemini API key from Google AI Studio to continue when the application limit is reached.
+                    Leave empty to use the system default API key.
+                </p>
+                <div class="mb-3">
+                    <label for="modal-gemini-key-input" class="form-label visually-hidden">Gemini API Key</label>
+                    <input type="password" class="form-control" id="modal-gemini-key-input" placeholder="Gemini API Key" autocomplete="off">
+                </div>
+                <div id="modal-key-status" class="small mb-2 d-none"></div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="modal-save-key-btn" class="btn btn-primary btn-sm" data-csrf="{{ csrf_token() }}">Save Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Job Description (JD) Tailor Modal -->
+<div class="modal fade" id="jdTailorModal" tabindex="-1" aria-labelledby="jdTailorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h2 class="modal-title h5 fw-bold" id="jdTailorModalLabel">AI Job Description (JD) Tailor <span class="badge bg-light text-primary border ms-1">Gemini</span></h2>
+                    <p class="small text-muted mb-0">Paste the target job description. Gemini AI will tailor your summary &amp; extract target skills.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label for="tailor-role-input" class="form-label small text-muted">Target Job Title</label>
+                    <input type="text" class="form-control form-control-sm" id="tailor-role-input" value="{{ title }}">
+                </div>
+                <div class="mb-3">
+                    <label for="tailor-jd-input" class="form-label small text-muted">Job Description (JD) Text:</label>
+                    <textarea class="form-control form-control-sm" id="tailor-jd-input" rows="4" placeholder="Paste the job description here..."></textarea>
+                </div>
+                <button type="button" id="generate-tailor-btn" class="btn btn-primary w-100 mb-3" data-csrf="{{ csrf_token() }}">
+                    Generate AI Tailored Resume Profile
+                </button>
+                <div id="tailor-status-msg" class="small d-none mb-2"></div>
+
+                <div id="tailor-results-box" class="d-none border rounded-3 p-3 bg-light">
+                    <div class="small text-muted">Suggested Standard Role Title</div>
+                    <div id="tailor-role-out" class="fw-bold text-primary mb-2"></div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold">Tailored Professional Summary:</span>
+                        <button type="button" id="copy-tailor-summary-btn" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.72rem;">Copy</button>
+                    </div>
+                    <textarea id="tailor-summary-out" class="form-control form-control-sm mb-3" rows="3"></textarea>
+
+                    <div class="small fw-bold mb-1">
+                        <span class="text-primary">&lt;&gt; Extracted Target Skills (<span id="tailor-skills-count">0</span> selected):</span>
+                        <span class="text-muted fw-normal">Click a tag to include/exclude</span>
+                    </div>
+                    <div id="tailor-skills-tags" class="d-flex flex-wrap gap-1 mb-3"></div>
+
+                    <div class="small fw-bold mb-1">Suggested Project Achievements for this JD:</div>
+                    <textarea id="tailor-bullet-out" class="form-control form-control-sm" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="apply-tailor-btn" class="btn btn-success btn-sm d-none">Apply Tailored Content to Resume</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/builder.js') }}"></script>
+{% endblock %}

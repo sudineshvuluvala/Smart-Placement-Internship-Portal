@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Opportunities - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Placement &amp; Internship Opportunities</h1>
+        <div class="small text-muted">
+            Compare your resume against each Job Description (JD). Press <strong>Default (Local Resume)</strong> to use your uploaded local resume, or <strong>New Resume (Resume Builder)</strong> to build a custom one.
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-outline-dark btn-sm">
+            Upload Local Resume &amp; Check ATS
+        </a>
+        {% if local_default_resume %}
+        <a href="{{ url_for('jobs.opportunities', resume_id=local_default_resume.resume_id) }}"
+           class="btn btn-sm {% if active_resume and active_resume.resume_id == local_default_resume.resume_id %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            1. Use Default ({{ local_default_resume.title }}{% if local_default_resume.source == 'uploaded' %} &bull; Local PDF{% endif %})
+        </a>
+        {% else %}
+        <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="opportunities">
+            <button type="submit" class="btn btn-primary btn-sm">1. Use Default Resume</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm">
+            2. New Resume (Resume Builder)
+        </a>
+    </div>
+</div>
+
+{% if active_resume %}
+<div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3 mb-3 small">
+    <div>
+        <strong>Active Resume for Job Comparison:</strong> {{ active_resume.title }}
+        <span class="badge bg-secondary ms-1">{{ 'Uploaded Local PDF' if active_resume.source == 'uploaded' else 'Resume Builder' }}</span>
+        {% if active_ats %}
+        <span class="badge bg-primary ms-1">ATS Score: {{ active_ats.score }}/100</span>
+        {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('resume.view_resume', resume_id=active_resume.resume_id) }}" class="btn btn-outline-dark btn-sm py-0 px-2">
+            Check ATS Score &amp; Analysis
+        </a>
+        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-outline-secondary btn-sm py-0 px-2">
+            Upload Another Local PDF
+        </a>
+        <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm py-0 px-2">
+            New Resume in Builder
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<form method="GET" action="{{ url_for('jobs.opportunities') }}" class="row g-2 mb-4 bg-white p-3 rounded border">
+    <div class="col-md-3">
+        <label for="q" class="form-label small fw-semibold">Search Role or Company</label>
+        <input type="text" class="form-control form-control-sm" id="q" name="q" value="{{ request.args.get('q', '') }}" placeholder="Role, skill, company...">
+    </div>
+    <div class="col-md-2">
+        <label for="type" class="form-label small fw-semibold">Type</label>
+        <select class="form-select form-select-sm" id="type" name="type">
+            <option value="">All</option>
+            <option value="internship" {% if request.args.get('type') == 'internship' %}selected{% endif %}>Internship</option>
+            <option value="placement" {% if request.args.get('type') == 'placement' %}selected{% endif %}>Placement</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="location" class="form-label small fw-semibold">Location</label>
+        <input type="text" class="form-control form-control-sm" id="location" name="location" value="{{ request.args.get('location', '') }}" placeholder="City / Remote">
+    </div>
+    <div class="col-md-3">
+        <label for="resume_id" class="form-label small fw-semibold">Compare Jobs With My Resume</label>
+        <select class="form-select form-select-sm" id="resume_id" name="resume_id" onchange="this.form.submit()">
+            {% if resumes %}
+                {% for res in resumes %}
+                <option value="{{ res.resume_id }}" {% if active_resume and active_resume.resume_id == res.resume_id %}selected{% endif %}>
+                    {{ res.title }} ({{ 'Local PDF' if res.source == 'uploaded' else 'Builder' }})
+                </option>
+                {% endfor %}
+            {% else %}
+                <option value="">No resume available</option>
+            {% endif %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end gap-2">
+        <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" id="eligible_only" name="eligible_only" value="1" {% if request.args.get('eligible_only') == '1' %}checked{% endif %}>
+            <label class="form-check-label small" for="eligible_only">Eligible</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm ms-auto">Compare &amp; Filter</button>
+    </div>
+</form>
+
+{% if items %}
+<div class="row g-3">
+    {% for entry in items %}
+    {% set job = entry.job %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">{{ job.title }}</h2>
+                        <div class="small text-muted">
+                            <strong>{{ job.company.company_name }}</strong> &bull; {{ job.type|title }} &bull; {{ job.location or 'Remote/TBD' }}
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        {% if job.status == 'closed' %}
+                            <span class="badge bg-danger">Closed / Filled</span>
+                        {% else %}
+                            <span class="badge bg-success">Open</span>
+                        {% endif %}
+                        {% if entry.eligible %}
+                            <span class="badge bg-success">Eligible</span>
+                        {% else %}
+                            <span class="badge bg-danger">Not Eligible</span>
+                        {% endif %}
+                        <div class="mt-1">
+                            <span class="badge {% if entry.match_score >= 70 %}bg-success{% elif entry.match_score >= 40 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                Skill Match: {{ entry.match_score }}% ({{ entry.match_band }})
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formatted Job Description -->
+                <div class="mb-3">
+                    <div class="small fw-semibold text-uppercase text-muted mb-1" style="letter-spacing: 0.04em; font-size: 0.72rem;">
+                        Job Description &amp; Requirements
+                    </div>
+                    <div class="small p-2 rounded border bg-light" style="max-height: 210px; overflow-y: auto; line-height: 1.6;">
+                        {{ job.requirements | format_jd }}
+                    </div>
+                </div>
+
+                <!-- Resume vs JD Comparison Box -->
+                <div class="p-2 rounded border mb-2 small" style="background: #f8fafc;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold">
+                            Resume vs. JD Check
+                            {% if active_resume %}
+                                <span class="text-muted fw-normal">({{ active_resume.title }} &bull; {{ 'Local PDF' if active_resume.source == 'uploaded' else 'Builder' }})</span>
+                            {% endif %}
+                        </span>
+                        <span class="fw-bold {% if entry.match_score >= 60 %}text-success{% elif entry.match_score >= 35 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ entry.match_score }}% Match
+                        </span>
+                    </div>
+
+                    <div class="mb-1">
+                        <strong class="text-success">Your Matched Skills:</strong>
+                        {% if entry.matched_skills %}
+                            {% for sk in entry.matched_skills %}
+                            <span class="badge bg-success-subtle text-success border me-1">{{ sk }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No matching skills detected in selected resume</span>
+                        {% endif %}
+                    </div>
+
+                    {% if entry.missing_skills %}
+                    <div>
+                        <strong class="text-danger">Missing / To Add in Resume:</strong>
+                        {% for sk in entry.missing_skills %}
+                        <span class="badge bg-warning-subtle text-dark border me-1">{{ sk }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-success fw-semibold">
+                        All detected JD skills are present in your resume!
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="small text-muted mb-2">
+                    Min CGPA: <strong>{{ job.min_cgpa }}</strong> | Max Backlogs: <strong>{{ job.max_backlogs }}</strong>
+                    {% if job.allowed_branches %}| Branches: <strong>{{ job.allowed_branches|join(', ') }}</strong>{% endif %}
+                </div>
+
+                {% if not entry.eligible %}
+                <ul class="small text-danger mb-2 ps-3">
+                    {% for r in entry.reasons %}<li>{{ r }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+
+                <div class="mt-auto pt-2 border-top">
+                    {% if entry.application %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info text-dark">Status: {{ entry.application.status }}</span>
+                            {% if active_resume %}
+                            <a href="{{ url_for('resume.builder', resume_id=active_resume.resume_id) }}" class="btn btn-outline-secondary btn-sm">
+                                View / Edit Resume
+                            </a>
+                            {% endif %}
+                        </div>
+                    {% elif job.status == 'closed' %}
+                        <span class="badge bg-secondary">Position Closed &mdash; Target candidates selected</span>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('jobs.applications') }}" class="d-flex flex-wrap gap-2 align-items-center">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="job_id" value="{{ job.job_id }}">
+                            {% if resumes %}
+                            <select name="resume_id" class="form-select form-select-sm w-auto" aria-label="Select resume">
+                                {% for res in resumes %}
+                                <option value="{{ res.resume_id }}" {% if active_resume and active_resume.resume_id == res.resume_id %}selected{% endif %}>
+                                    {{ res.title }} ({{ 'Local' if res.source == 'uploaded' else 'Builder' }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                            <button type="submit" name="resume_mode" value="default" class="btn btn-primary btn-sm" {% if not entry.eligible %}disabled{% endif %}
+                                    title="Apply using your Default (Uploaded Local) Resume">
+                                Apply with Default (Local)
+                            </button>
+                            {% if resumes %}
+                            <button type="submit" name="action" value="apply" class="btn btn-outline-primary btn-sm" {% if not entry.eligible %}disabled{% endif %}>
+                                Apply Selected
+                            </button>
+                            {% endif %}
+                            <button type="submit" name="action" value="save" class="btn btn-outline-secondary btn-sm">Save</button>
+                            <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-dark btn-sm ms-auto">
+                                New Resume (Builder)
+                            </a>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No matching opportunities found.</div>
+{% endif %}
+{% endblock %}

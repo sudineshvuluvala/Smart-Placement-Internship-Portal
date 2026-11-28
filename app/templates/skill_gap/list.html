@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Skill-Gap Reports - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Skill-Gap Reports</h1>
+    <a href="{{ url_for('analysis.jd_optimizer_page') }}" class="btn btn-primary btn-sm">New JD Comparison</a>
+</div>
+
+{% if reports %}
+<div class="list-group shadow-sm">
+    {% for rep in reports %}
+    <a href="{{ url_for('skill_gap.view_report', report_id=rep.report_id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="h6 mb-1">Report #{{ rep.report_id }} &mdash; {{ rep.score_breakdown_json.get('band', '') }}</h2>
+            <small class="text-muted">Created: {{ rep.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        <span class="badge bg-primary fs-6">{{ rep.match_score }}%</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+        <p class="text-muted mb-3">No skill-gap reports yet. Compare a resume with a JD first.</p>
+        <a href="{{ url_for('analysis.jd_optimizer_page') }}" class="btn btn-primary">Open JD Optimizer</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

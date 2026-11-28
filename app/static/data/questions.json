@@ -1,0 +1,62 @@
+{
+  "Python": [
+    {"q": "What is the output of type([]) in Python?", "options": ["<class 'list'>", "<class 'tuple'>", "<class 'array'>", "<class 'dict'>"], "answer": 0, "explain": "[] is a list literal, so type([]) is <class 'list'>."},
+    {"q": "Which of these is immutable?", "options": ["list", "dict", "tuple", "set"], "answer": 2, "explain": "Tuples cannot be changed after creation; lists, dicts and sets can."},
+    {"q": "What does len({'a': 1, 'b': 2}) return?", "options": ["1", "2", "3", "Error"], "answer": 1, "explain": "len counts the keys of a dict."},
+    {"q": "Which keyword defines a function?", "options": ["func", "function", "def", "lambda only"], "answer": 2, "explain": "Functions are defined with def."},
+    {"q": "What does 'is' compare?", "options": ["Values", "Object identity", "Types", "Lengths"], "answer": 1, "explain": "'is' checks whether two names point to the same object; '==' compares values."},
+    {"q": "What is a list comprehension?", "options": ["A way to sort lists", "A short syntax to build a list from an iterable", "A list documentation tool", "A type of loop that cannot filter"], "answer": 1, "explain": "Example: [x*x for x in range(5) if x % 2 == 0]."},
+    {"q": "What does self refer to in a class method?", "options": ["The class", "The current instance", "The parent class", "A global variable"], "answer": 1, "explain": "self is the instance on which the method is called."},
+    {"q": "Which statement handles exceptions?", "options": ["try/except", "catch/throw", "if/error", "handle/finally only"], "answer": 0, "explain": "Python uses try/except (with optional else/finally)."}
+  ],
+  "JavaScript": [
+    {"q": "Which keyword declares a block-scoped variable that can be reassigned?", "options": ["var", "let", "const", "static"], "answer": 1, "explain": "let is block-scoped and reassignable; const is block-scoped and not reassignable."},
+    {"q": "What does '===' do?", "options": ["Compares value only", "Compares value and type", "Assigns a value", "Compares references only"], "answer": 1, "explain": "Strict equality does not coerce types."},
+    {"q": "What is the result of typeof null?", "options": ["'null'", "'undefined'", "'object'", "'number'"], "answer": 2, "explain": "A long-standing quirk: typeof null is 'object'."},
+    {"q": "Which method adds an item to the end of an array?", "options": ["push", "pop", "shift", "unshift"], "answer": 0, "explain": "push appends; pop removes the last item."},
+    {"q": "What is a closure?", "options": ["A function with access to its outer scope's variables", "A way to close the browser", "A loop that ends early", "A private class"], "answer": 0, "explain": "Inner functions remember variables from the scope where they were created."},
+    {"q": "What does Promise.resolve(5).then(x => x * 2) produce?", "options": ["5", "A promise resolving to 10", "undefined", "A syntax error"], "answer": 1, "explain": "then returns a new promise with the callback's return value."},
+    {"q": "Which of these is NOT a falsy value?", "options": ["0", "''", "'0'", "NaN"], "answer": 2, "explain": "The string '0' is non-empty, so it is truthy."},
+    {"q": "What does Array.map return?", "options": ["The original array changed", "A new array", "A single value", "undefined"], "answer": 1, "explain": "map returns a new array of transformed items."}
+  ],
+  "SQL": [
+    {"q": "Which clause filters rows before grouping?", "options": ["HAVING", "WHERE", "GROUP BY", "ORDER BY"], "answer": 1, "explain": "WHERE filters rows; HAVING filters groups after aggregation."},
+    {"q": "Which join returns only matching rows from both tables?", "options": ["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "CROSS JOIN"], "answer": 2, "explain": "INNER JOIN keeps rows that match in both tables."},
+    {"q": "What does PRIMARY KEY guarantee?", "options": ["Unique and not null", "Only not null", "Only unique", "Indexed text"], "answer": 0, "explain": "A primary key uniquely identifies each row and cannot be NULL."},
+    {"q": "Which function counts rows?", "options": ["SUM()", "COUNT()", "TOTAL()", "ROWS()"], "answer": 1, "explain": "COUNT(*) counts rows."},
+    {"q": "What does DISTINCT do?", "options": ["Sorts results", "Removes duplicate rows", "Deletes data", "Joins tables"], "answer": 1, "explain": "SELECT DISTINCT returns unique rows only."},
+    {"q": "Which command removes all rows quickly and keeps the table structure?", "options": ["DROP", "DELETE FROM only", "TRUNCATE", "REMOVE"], "answer": 2, "explain": "TRUNCATE empties a table; DROP removes the table itself."},
+    {"q": "What is a foreign key?", "options": ["A key from another database vendor", "A column referencing another table's key", "An encrypted column", "A duplicate primary key"], "answer": 1, "explain": "It enforces referential integrity between tables."},
+    {"q": "Which keyword sorts results in descending order?", "options": ["DOWN", "DESC", "REVERSE", "LOW"], "answer": 1, "explain": "ORDER BY column DESC."}
+  ],
+  "HTML & CSS": [
+    {"q": "Which tag defines the largest heading?", "options": ["<h6>", "<head>", "<h1>", "<header>"], "answer": 2, "explain": "<h1> is the top-level heading."},
+    {"q": "Which CSS property changes text color?", "options": ["font-color", "text-color", "color", "foreground"], "answer": 2, "explain": "The color property sets text color."},
+    {"q": "What does 'display: flex' do?", "options": ["Hides the element", "Makes children flex items in a row/column layout", "Adds animation", "Floats the element"], "answer": 1, "explain": "Flexbox lays out children along an axis with flexible sizing."},
+    {"q": "Which is the box-model order from inside out?", "options": ["Content, padding, border, margin", "Margin, border, padding, content", "Content, margin, border, padding", "Padding, content, border, margin"], "answer": 0, "explain": "Content, then padding, then border, then margin."},
+    {"q": "Which attribute makes an image accessible to screen readers?", "options": ["title", "alt", "name", "src"], "answer": 1, "explain": "alt provides a text alternative."},
+    {"q": "What does a media query do?", "options": ["Plays audio", "Applies CSS based on screen conditions", "Loads videos", "Queries a database"], "answer": 1, "explain": "e.g. @media (max-width: 600px) { ... } enables responsive design."},
+    {"q": "Which element is semantic for site navigation?", "options": ["<div>", "<nav>", "<span>", "<section> only"], "answer": 1, "explain": "<nav> marks a navigation block."},
+    {"q": "Which has the highest CSS specificity?", "options": ["Element selector", "Class selector", "ID selector", "Universal selector"], "answer": 2, "explain": "ID selectors outrank classes and elements (inline styles outrank all)."}
+  ],
+  "Java": [
+    {"q": "Which keyword prevents a class from being inherited?", "options": ["static", "final", "abstract", "private"], "answer": 1, "explain": "A final class cannot be extended."},
+    {"q": "What is the entry point of a Java program?", "options": ["start()", "main method", "run()", "init()"], "answer": 1, "explain": "public static void main(String[] args)."},
+    {"q": "Which collection does not allow duplicates?", "options": ["ArrayList", "LinkedList", "HashSet", "Vector"], "answer": 2, "explain": "A Set stores unique elements."},
+    {"q": "What is method overloading?", "options": ["Same name, different parameters in one class", "Redefining a parent method", "Calling a method twice", "Hiding a method"], "answer": 0, "explain": "Overloading is compile-time polymorphism; overriding is runtime."},
+    {"q": "What does JVM stand for?", "options": ["Java Variable Method", "Java Virtual Machine", "Joint Version Manager", "Java Verified Module"], "answer": 1, "explain": "The JVM runs compiled bytecode."},
+    {"q": "Which is true about String in Java?", "options": ["It is mutable", "It is immutable", "It is a primitive", "It cannot be compared"], "answer": 1, "explain": "String objects cannot be changed once created."},
+    {"q": "Which interface do you implement to run code in a thread?", "options": ["Runnable", "Callable only", "Serializable", "Cloneable"], "answer": 0, "explain": "Runnable defines run(), executed by a Thread."},
+    {"q": "What does 'extends' do?", "options": ["Imports a package", "Inherits from a class", "Implements an interface", "Creates an object"], "answer": 1, "explain": "A class extends another class to inherit its members."}
+  ],
+  "Data Structures": [
+    {"q": "Which structure is LIFO?", "options": ["Queue", "Stack", "Heap", "Graph"], "answer": 1, "explain": "A stack is last-in, first-out."},
+    {"q": "What is the average time complexity of binary search?", "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"], "answer": 1, "explain": "It halves the search range each step (array must be sorted)."},
+    {"q": "Which structure uses FIFO ordering?", "options": ["Stack", "Queue", "Tree", "Set"], "answer": 1, "explain": "A queue is first-in, first-out."},
+    {"q": "Average lookup time in a hash table?", "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"], "answer": 0, "explain": "Hashing gives constant average time; worst case is O(n)."},
+    {"q": "Which sort has O(n log n) worst-case time?", "options": ["Bubble sort", "Merge sort", "Insertion sort", "Selection sort"], "answer": 1, "explain": "Merge sort always runs in O(n log n)."},
+    {"q": "Which traversal visits left, root, right?", "options": ["Preorder", "Inorder", "Postorder", "Level order"], "answer": 1, "explain": "Inorder on a BST gives sorted order."},
+    {"q": "Which structure suits BFS?", "options": ["Stack", "Queue", "Heap", "Array only"], "answer": 1, "explain": "Breadth-first search processes nodes level by level using a queue."},
+    {"q": "What is the time complexity of accessing an array element by index?", "options": ["O(1)", "O(n)", "O(log n)", "O(n log n)"], "answer": 0, "explain": "Indexing is direct memory arithmetic."}
+  ]
+}

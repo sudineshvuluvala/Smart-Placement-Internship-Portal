@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Skill-Gap Report & Roadmap - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Skill-Gap Report &amp; {{ roadmap.weeks }}-Week Roadmap</h1>
+    <a href="{{ url_for('analysis.jd_optimizer_page', report_id=report.report_id) }}" class="btn btn-outline-secondary btn-sm">Back to JD Optimizer</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5">Plain-Language Score Explanation</h2>
+        <p class="mb-1">{{ explanation }}</p>
+        <p class="small text-muted mb-0">Role: <strong>{{ jd.role if jd else 'Target Role' }}</strong> | Score: <strong>{{ report.match_score }}%</strong> (Guidance only, not a hiring decision.)</p>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Skills Not Found in Resume (Grouped by Category)</h2>
+        <div class="row g-3">
+            {% for cat_key, cat_label in category_labels.items() %}
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h3 class="h6">{{ cat_label }}</h3>
+                    {% set items = grouped_gaps.get(cat_key, []) %}
+                    {% if items %}
+                        <ul class="list-unstyled mb-0">
+                        {% for item in items %}
+                            <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <span>
+                                    {{ item.canonical_name }}
+                                    <span class="badge bg-secondary">{{ item.importance }}</span>
+                                </span>
+                                <button type="button" class="btn btn-outline-success btn-sm confirm-skill-btn"
+                                        data-report-id="{{ report.report_id }}"
+                                        data-skill-id="{{ item.skill_id }}"
+                                        data-csrf="{{ csrf_token() }}">
+                                    I already have this skill
+                                </button>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted mb-0">No gaps in this category.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">{{ roadmap.weeks }}-Week Learning Roadmap</h2>
+        <div class="row g-3">
+            {% for week_block in roadmap.plan_json %}
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header fw-bold">Week {{ week_block.week }}</div>
+                    <div class="card-body">
+                        {% if week_block['items'] %}
+                            {% for item in week_block['items'] %}
+                            <div class="mb-3">
+                                <div class="fw-semibold">{{ item.skill_name }} <span class="badge bg-light text-dark border">{{ item.category }}</span></div>
+                                {% if item.resources %}
+                                    {% for res in item.resources %}
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-1 small">
+                                        <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer">{{ res.title }} ({{ res.provider }})</a>
+                                        <select class="form-select form-select-sm w-auto progress-select"
+                                                aria-label="Progress for {{ res.title }}"
+                                                data-resource-id="{{ res.resource_id }}"
+                                                data-csrf="{{ csrf_token() }}">
+                                            {% set cur_status = progress_map.get(res.resource_id, 'not_started') %}
+                                            <option value="not_started" {% if cur_status == 'not_started' %}selected{% endif %}>Not Started</option>
+                                            <option value="in_progress" {% if cur_status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                            <option value="completed" {% if cur_status == 'completed' %}selected{% endif %}>Completed</option>
+                                        </select>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="small text-muted">No curated resource mapped yet; ask your placement admin to add one.</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="small text-muted mb-0">Review and practice previous weeks' skills.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/skill_gap.js') }}"></script>
+{% endblock %}

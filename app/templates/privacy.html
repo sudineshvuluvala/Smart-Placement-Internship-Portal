@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Privacy Notice - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-3">Privacy Notice (DPDP Act 2023 Aligned)</h1>
+        <p class="text-muted">Policy Version: <strong>{{ policy_version }}</strong></p>
+
+        <h2 class="h5 mt-4">1. Data Collected &amp; Purpose Limitation</h2>
+        <p>We collect only the academic, profile, and resume data required to support campus placement preparation, eligibility verification, and application tracking at {{ college_name }}.</p>
+
+        <h2 class="h5 mt-4">2. AI Processing &amp; Explicit Consent</h2>
+        <p>Before any resume or job description text is sent to the Google Gemini API, your explicit consent is recorded in <code>consent_logs</code>. Contact details (email, phone) are masked before sending text to the AI service. You may withdraw consent at any time from your <a href="{{ url_for('student.consent') }}">AI Consent</a> page.</p>
+
+        <h2 class="h5 mt-4">3. Retention &amp; Erasure</h2>
+        <p>Uploaded resumes and parsed text are retained while your account is active and deleted upon your request or after {{ retention_months }} months of inactivity. AI usage logs store no resume text and no API keys.</p>
+
+        <h2 class="h5 mt-4">4. Grievance Contact</h2>
+        <p>For data correction, erasure requests, or privacy concerns, contact: <a href="mailto:{{ grievance_email }}">{{ grievance_email }}</a>.</p>
+    </div>
+</div>
+{% endblock %}

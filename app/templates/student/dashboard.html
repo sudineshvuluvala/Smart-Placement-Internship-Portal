@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Welcome, {{ current_user.name }}</h1>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title fw-bold">Profile Completion</h2>
+                <div class="progress my-3" role="progressbar" aria-valuenow="{{ completion }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: {{ completion }}%">{{ completion }}%</div>
+                </div>
+                <p class="small text-muted">Branch: {{ profile.branch or 'Not set' }} | CGPA: {{ profile.cgpa if profile.cgpa is not none else 'Not set' }} | Backlogs: {{ profile.backlogs }}</p>
+                <a href="{{ url_for('student.profile') }}" class="btn btn-outline-primary btn-sm">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title fw-bold">Resume &amp; Job Matching</h2>
+                <p class="small text-muted mt-2">
+                    Compare your resume against company job descriptions, modify your resume in the Live PDF Studio to improve your skill match, and apply directly.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-primary btn-sm">Use Default Resume</button>
+                    </form>
+                    <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm">Create New Resume (Builder)</a>
+                    <a href="{{ url_for('jobs.opportunities') }}" class="btn btn-outline-secondary btn-sm">Browse Opportunities &amp; Compare JD</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

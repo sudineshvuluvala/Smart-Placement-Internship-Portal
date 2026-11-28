@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Placement Administrator Dashboard</h1>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card h-100"><div class="card-body py-2 px-3"><h2 class="small text-muted mb-1">Students</h2><p class="h3 fw-bold mb-0">{{ student_count }}</p></div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100"><div class="card-body py-2 px-3"><h2 class="small text-muted mb-1">Recruiters / Companies</h2><p class="h3 fw-bold mb-0">{{ recruiter_count }} / {{ company_count }}</p></div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100"><div class="card-body py-2 px-3"><h2 class="small text-muted mb-1">Open Jobs</h2><p class="h3 fw-bold mb-0">{{ open_jobs_count }}</p></div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100"><div class="card-body py-2 px-3"><h2 class="small text-muted mb-1">Applications</h2><p class="h3 fw-bold mb-0">{{ application_count }}</p></div></div>
+    </div>
+</div>
+
+<!-- End-to-End Process Monitor: Jobs, Applications & Recruiter Activity -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">Complete Placement Process Monitor (Applications &amp; Recruiter Actions)</div>
+    <div class="card-body p-0">
+        {% if recent_applications %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Student</th>
+                        <th>Company &amp; Role</th>
+                        <th>Attached Resume</th>
+                        <th>Status</th>
+                        <th class="pe-3">Applied At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent_applications %}
+                    <tr>
+                        <td class="ps-3">{{ a.user.name }} ({{ a.user.email }})</td>
+                        <td>{{ a.job.company.company_name }} &mdash; {{ a.job.title }}</td>
+                        <td>
+                            {% if a.resume %}
+                                <a href="{{ url_for('recruiter.view_applicant_resume', application_id=a.application_id) }}">{{ a.resume.title }}</a>
+                            {% else %}
+                                <span class="text-muted">Profile Only</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-primary">{{ a.status }}</span></td>
+                        <td class="pe-3">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted small p-3 mb-0">No applications recorded yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">Live Process Audit Trail (Recruiter Job Posts, Student Applications &amp; Emails Sent)</div>
+    <div class="card-body p-0">
+        {% if recent_audits %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Time (UTC)</th>
+                        <th>Action</th>
+                        <th class="pe-3">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_audits %}
+                    <tr>
+                        <td class="ps-3">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td><code>{{ log.action }}</code></td>
+                        <td class="pe-3">{{ log.details }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted small p-3 mb-0">No audit events yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('admin.manage_companies') }}" class="btn btn-outline-primary">Manage Companies</a>
+    <a href="{{ url_for('admin.manage_jobs') }}" class="btn btn-outline-primary">Manage Jobs</a>
+    <a href="{{ url_for('admin.manage_resources') }}" class="btn btn-outline-primary">Learning Resources</a>
+    <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline-success">Analytics (Chart.js)</a>
+    <a href="{{ url_for('admin.export_report', format='csv') }}" class="btn btn-outline-dark">Export CSV</a>
+    <a href="{{ url_for('admin.export_report', format='pdf') }}" class="btn btn-outline-dark">Export PDF</a>
+    <a href="{{ url_for('admin.view_audit_logs') }}" class="btn btn-outline-secondary">Audit Logs</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Bulk Import Students (CSV)</h2>
+                <p class="small text-muted">Columns: <code>name,email,branch,cgpa,graduation_year,backlogs</code></p>
+                <form method="POST" action="{{ url_for('admin.import_students_csv') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="file" name="file" accept=".csv" class="form-control form-control-sm mb-2" required>
+                    <button type="submit" class="btn btn-primary btn-sm">Import Students</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Bulk Import Jobs (CSV)</h2>
+                <p class="small text-muted">Columns: <code>company_name,title,type,location,min_cgpa,max_backlogs,allowed_branches</code></p>
+                <form method="POST" action="{{ url_for('admin.import_jobs_csv') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="file" name="file" accept=".csv" class="form-control form-control-sm mb-2" required>
+                    <button type="submit" class="btn btn-primary btn-sm">Import Jobs</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

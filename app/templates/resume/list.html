@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My Resumes - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">My Resumes</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="list">
+            <button type="submit" class="btn btn-primary btn-sm">Use Default Resume</button>
+        </form>
+        <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-success btn-sm">Create New Resume in Builder</a>
+        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-outline-primary btn-sm">Upload PDF Resume</a>
+    </div>
+</div>
+
+{% if resumes %}
+<div class="list-group shadow-sm">
+    {% for r in resumes %}
+    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h2 class="h6 mb-1">
+                {{ r.title }}
+                <span class="badge bg-secondary">v{{ r.version }}</span>
+                {% if r.source == 'uploaded' %}
+                <span class="badge bg-success">Local PDF</span>
+                {% endif %}
+            </h2>
+            <small class="text-muted">Source: {{ r.source }} | Updated: {{ r.updated_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('resume.builder', resume_id=r.resume_id) }}" class="btn btn-outline-success btn-sm">Edit in PDF Studio</a>
+            <a href="{{ url_for('resume.export_pdf', resume_id=r.resume_id) }}" class="btn btn-outline-dark btn-sm">Export PDF</a>
+            <a href="{{ url_for('resume.view_resume', resume_id=r.resume_id) }}" class="btn btn-outline-primary btn-sm">Review &amp; Analyze</a>
+            <form method="POST" action="{{ url_for('resume.delete_resume', resume_id=r.resume_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+        <h2 class="h5 fw-bold mb-2">Choose How to Create Your Resume</h2>
+        <p class="text-muted small mb-3">
+            You can immediately generate a complete <strong>Default Student Resume</strong> from your profile details, or build a custom resume step-by-step in the <strong>Resume Builder</strong>.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary btn-sm">1. Use Default Resume</button>
+            </form>
+            <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm">2. Create New Resume (Resume Builder)</a>
+            <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-outline-secondary btn-sm">Upload PDF Resume</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Upload Local Resume &amp; Check ATS - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h1 class="h4 fw-bold mb-0">Upload Local PDF Resume &amp; Check ATS</h1>
+                    <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-primary btn-sm">
+                        Or Create New Resume in Builder
+                    </a>
+                </div>
+                <p class="small text-muted">
+                    Upload your local PDF resume (max {{ config.MAX_UPLOAD_MB }} MB). We automatically run an <strong>ATS-Friendliness Check</strong> on your uploaded file and set it as your <strong>Default Local Resume</strong> when applying for jobs.
+                </p>
+                <form method="POST" action="{{ url_for('resume.upload_resume') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Resume Title / Target Role</label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="e.g. My Local Software Engineer Resume" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select Local PDF File</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".pdf,application/pdf" required>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">Upload Local Resume &amp; Check ATS Score</button>
+                        <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-secondary">Create New Resume (Builder)</a>
+                        <a href="{{ url_for('resume.list_resumes') }}" class="btn btn-outline-secondary ms-auto">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

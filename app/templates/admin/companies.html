@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies - {{ college_name }}{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Companies</h1>
+
+<form method="POST" action="{{ url_for('admin.manage_companies') }}" class="card card-body mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="fw-semibold mb-2">Add a company</div>
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label for="company_name" class="form-label small mb-1">Company Name *</label>
+            <input type="text" id="company_name" name="company_name" class="form-control form-control-sm" placeholder="e.g. Acme Technologies" maxlength="200" required>
+        </div>
+        <div class="col-md-4">
+            <label for="website" class="form-label small mb-1">Website (optional)</label>
+            <input type="text" id="website" name="website" class="form-control form-control-sm" placeholder="acme.com or https://acme.com" inputmode="url" maxlength="255">
+        </div>
+        <div class="col-md-4">
+            <label for="description" class="form-label small mb-1">Description (optional)</label>
+            <input type="text" id="description" name="description" class="form-control form-control-sm" placeholder="What the company does">
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary btn-sm">Add Company</button>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-header fw-bold">All Companies ({{ companies|length }})</div>
+    {% if companies %}
+    <ul class="list-group list-group-flush">
+        {% for c in companies %}
+        <li class="list-group-item">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <strong>{{ c.company_name }}</strong>
+                    {% if c.website %}
+                    <a class="small ms-1" href="{{ c.website }}" target="_blank" rel="noopener noreferrer">{{ c.website }}</a>
+                    {% endif %}
+                    {% if c.description %}<div class="small text-muted">{{ c.description }}</div>{% endif %}
+                </div>
+                <span class="badge bg-light text-dark border align-self-start">{{ c.jobs|length }} job(s)</span>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="card-body small text-muted">No companies yet. Add one above.</div>
+    {% endif %}
+</div>
+{% endblock %}

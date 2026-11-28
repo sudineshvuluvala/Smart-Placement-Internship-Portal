@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Home - {{ college_name }}{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="text-uppercase small fw-bold text-muted mb-1">{{ college_name }} &bull; Training &amp; Placement Cell</div>
+                <h1 class="h2 fw-bold mb-2">Smart Placement &amp; Internship Portal</h1>
+                <p class="text-secondary mb-3">
+                    End-to-end campus placement workflow: recruiters post company opportunities, students receive instant alerts and apply with their ATS-formatted resumes based on skill match, recruiters review matched applicants and send interview emails, and placement administrators oversee the entire process.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                        <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary">Resume Templates</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">Register</a>
+                        <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary">Resume Templates</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-3 border rounded bg-light small">
+                    <div class="fw-bold text-uppercase text-muted mb-2">Unified Portal Access</div>
+                    <p class="text-secondary mb-2">
+                        Students, Company Recruiters, and Placement Administrators use a single Login and Registration system.
+                    </p>
+                    {% if not current_user.is_authenticated %}
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm flex-grow-1">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-sm flex-grow-1">Register</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">1. Recruiter Posts Job</div>
+            <div class="card-body small text-secondary">
+                Company recruiters register and publish job/internship openings with required skills, CGPA, backlog, and branch criteria. Students are notified automatically.
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">2. Student Matches Skills &amp; Applies</div>
+            <div class="card-body small text-secondary">
+                Students receive job notifications, check their resume-to-JD skill match score and eligibility, and apply using their selected resume.
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">3. Recruiter Reviews &amp; Emails, Admin Audits</div>
+            <div class="card-body small text-secondary">
+                Recruiters inspect each applicant's resume and skill match percentage, update status, and send direct emails to matched candidates while the Admin monitors every step.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
