@@ -14,34 +14,34 @@
 
 <div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Profile Completion</div>
-                <div class="h4 fw-bold mb-0">{{ completion }}%</div>
+        <div class="card kpi-card h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Profile Completion</div>
+                <div class="h4 fw-bold text-primary mb-0 mt-1">{{ completion }}%</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Branch &amp; Degree</div>
-                <div class="h6 fw-bold mb-0 mt-1">{{ profile.degree or 'Degree' }} &bull; {{ profile.branch or 'Not set' }}</div>
+        <div class="card kpi-card kpi-slate h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Branch &amp; Degree</div>
+                <div class="h6 fw-bold mb-0 mt-2">{{ profile.degree or 'Degree' }} &bull; {{ profile.branch or 'Not set' }}</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Current CGPA</div>
-                <div class="h4 fw-bold mb-0">{{ profile.cgpa if profile.cgpa is not none else 'N/A' }}</div>
+        <div class="card kpi-card kpi-success h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Current CGPA</div>
+                <div class="h4 fw-bold mb-0 mt-1">{{ profile.cgpa if profile.cgpa is not none else 'N/A' }}</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Active Backlogs</div>
-                <div class="h4 fw-bold mb-0">{{ profile.backlogs }}</div>
+        <div class="card kpi-card kpi-amber h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Active Backlogs</div>
+                <div class="h4 fw-bold mb-0 mt-1">{{ profile.backlogs }}</div>
             </div>
         </div>
     </div>

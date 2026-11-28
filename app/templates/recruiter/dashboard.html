@@ -14,34 +14,34 @@
 <!-- Recruiter Summary Stats -->
 <div class="row g-3 mb-4">
     <div class="col-md-3 col-6">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Jobs Posted</div>
-                <div class="h4 fw-bold mb-0">{{ jobs|length }}</div>
+        <div class="card kpi-card h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Jobs Posted</div>
+                <div class="h4 fw-bold mb-0 mt-1">{{ jobs|length }}</div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Total Applicants</div>
-                <div class="h4 fw-bold mb-0">{{ applicant_cards|length }}</div>
+        <div class="card kpi-card kpi-slate h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Total Applicants</div>
+                <div class="h4 fw-bold mb-0 mt-1">{{ applicant_cards|length }}</div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Students Selected</div>
-                <div class="h4 fw-bold text-success mb-0">{{ total_selected }}</div>
+        <div class="card kpi-card kpi-success h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Students Selected</div>
+                <div class="h4 fw-bold text-success mb-0 mt-1">{{ total_selected }}</div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card h-100">
-            <div class="card-body py-2 px-3">
-                <div class="small text-muted">Open / Closed Jobs</div>
-                <div class="h4 fw-bold mb-0">
+        <div class="card kpi-card kpi-amber h-100">
+            <div class="card-body py-3 px-3">
+                <div class="small text-muted fw-semibold">Open / Closed Jobs</div>
+                <div class="h4 fw-bold mb-0 mt-1">
                     {{ jobs|selectattr('status', 'equalto', 'open')|list|length }} / {{ jobs|selectattr('status', 'equalto', 'closed')|list|length }}
                 </div>
             </div>

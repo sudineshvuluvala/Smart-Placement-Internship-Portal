@@ -1,39 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Home - {{ college_name }}{% endblock %}
 {% block content %}
-<div class="card mb-4">
-    <div class="card-body p-4 p-lg-5">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <div class="d-inline-block px-2 py-1 rounded border bg-light small fw-semibold text-secondary mb-2">
-                    {{ college_name }} &bull; Training &amp; Placement Portal
-                </div>
-                <h1 class="h2 fw-bold mb-2">Campus Placement &amp; Internship Management</h1>
-                <p class="text-secondary mb-4" style="max-width: 640px;">
-                    A unified platform connecting students, company recruiters, and placement administrators. Build or upload ATS-verified resumes, match skills against job descriptions, track applications, and manage campus interview schedules.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Open Dashboard</a>
-                        <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary">Resume Templates</a>
-                    {% else %}
-                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">Sign In</a>
-                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">Create Account</a>
-                        <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary">Browse Resume Templates</a>
-                    {% endif %}
-                </div>
+<div class="modern-hero-card p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-2 border bg-white small fw-semibold text-primary mb-3 shadow-xs">
+                <span>{{ college_name }}</span>
+                <span class="text-muted">&bull;</span>
+                <span class="text-secondary">Training &amp; Placement Portal</span>
             </div>
-            <div class="col-lg-4">
-                <div class="p-3 border rounded bg-light">
-                    <div class="fw-semibold small text-uppercase text-muted mb-2">Role-Based Access</div>
-                    <ul class="list-unstyled small text-secondary mb-3">
-                        <li class="mb-2"><strong>Students:</strong> Upload local PDF or build a resume, check ATS score, compare skills with JDs, and apply.</li>
-                        <li class="mb-2"><strong>Recruiters:</strong> Post jobs, inspect applicant skill match %, update status, and send interview schedules.</li>
-                        <li><strong>Administrators:</strong> Manage companies, monitor applications, and audit every placement action.</li>
-                    </ul>
+            <h1 class="display-6 fw-bold mb-3" style="line-height: 1.2;">
+                Campus Placement, Resume ATS Verification &amp; Skill-Match Portal
+            </h1>
+            <p class="text-secondary mb-4" style="max-width: 650px; font-size: 0.98rem;">
+                A unified workspace for students, company recruiters, and placement administrators. Upload your local PDF resume or create a new one in the live A4 builder, verify your ATS score, compare skills against company job descriptions, and manage interview schedules.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary px-4">Open Dashboard</a>
+                    <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary px-3">Resume Templates</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">Sign In to Portal</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">Create Account</a>
+                    <a href="{{ url_for('resume.templates_picker') }}" class="btn btn-outline-secondary px-3">Resume Templates</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border bg-white">
+                <div class="card-body p-3 p-lg-4">
+                    <div class="fw-bold small text-uppercase text-primary mb-2">Unified Portal Roles</div>
+                    <div class="p-2 rounded bg-light border mb-2 small">
+                        <div class="fw-bold text-dark">Students</div>
+                        <div class="text-secondary">Upload local PDF or build a resume, check ATS score, compare skills with JDs, and apply.</div>
+                    </div>
+                    <div class="p-2 rounded bg-light border mb-2 small">
+                        <div class="fw-bold text-dark">Company Recruiters</div>
+                        <div class="text-secondary">Publish jobs, inspect applicant skill match %, update status, and send interview timing emails.</div>
+                    </div>
+                    <div class="p-2 rounded bg-light border mb-3 small">
+                        <div class="fw-bold text-dark">Placement Administrators</div>
+                        <div class="text-secondary">Manage companies, oversee live applications, export analytics, and audit all placement events.</div>
+                    </div>
                     {% if not current_user.is_authenticated %}
                     <div class="d-flex gap-2">
-                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm flex-grow-1">Login</a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm flex-grow-1">Sign In</a>
                         <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-sm flex-grow-1">Register</a>
                     </div>
                     {% endif %}
@@ -47,10 +58,12 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <div class="small fw-bold text-muted text-uppercase mb-1">Step 1</div>
-                <h2 class="h6 fw-bold mb-2">Recruiters Publish Openings</h2>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="feature-step-badge">1</span>
+                    <h2 class="h6 fw-bold mb-0">Recruiters Post Openings</h2>
+                </div>
                 <p class="small text-secondary mb-0">
-                    Employers post internship and placement roles with required skills, CGPA, backlog, and branch eligibility. Registered students receive immediate notifications.
+                    Companies publish internship and placement opportunities with required skills, minimum CGPA, backlog limits, and eligible branches. All students are notified immediately.
                 </p>
             </div>
         </div>
@@ -58,10 +71,12 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <div class="small fw-bold text-muted text-uppercase mb-1">Step 2</div>
-                <h2 class="h6 fw-bold mb-2">Students Match Skills &amp; Apply</h2>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="feature-step-badge">2</span>
+                    <h2 class="h6 fw-bold mb-0">Students Match Skills &amp; Apply</h2>
+                </div>
                 <p class="small text-secondary mb-0">
-                    Students compare their uploaded local PDF resume or builder resume against each job description, check their ATS score, and apply in one click.
+                    Students upload their local PDF resume (with instant ATS check) or create a custom resume in the Builder, compare matched vs. missing skills against the JD, and apply.
                 </p>
             </div>
         </div>
@@ -69,10 +84,12 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <div class="small fw-bold text-muted text-uppercase mb-1">Step 3</div>
-                <h2 class="h6 fw-bold mb-2">Shortlisting, Interviews &amp; Audit</h2>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="feature-step-badge">3</span>
+                    <h2 class="h6 fw-bold mb-0">Shortlisting, Interviews &amp; Auto-Close</h2>
+                </div>
                 <p class="small text-secondary mb-0">
-                    Recruiters review candidate skill match scores, send interview timing emails, and mark selected students while jobs auto-close when openings are filled.
+                    Recruiters review candidate skill match scores, send custom interview timing emails, and select candidates—automatically closing the job once target openings are filled.
                 </p>
             </div>
         </div>
