@@ -1,84 +1,116 @@
 {% extends "base.html" %}
 {% block title %}Student Dashboard - {{ college_name }}{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="h4 fw-bold mb-0">Welcome, {{ current_user.name }}</h1>
-        <div class="small text-muted">Student Placement &amp; Career Workspace</div>
+<!-- Reference Header Bar: Date Circle + Coral Pill CTA + Greeting -->
+<div class="bento-greeting-bar">
+    <div class="d-flex align-items-center gap-3">
+        <div class="bento-date-circle">{{ completion }}%</div>
+        <div>
+            <div class="fw-bold small">Profile Readiness</div>
+            <div class="text-muted small">{{ profile.degree or 'B.Tech' }} &bull; {{ profile.branch or 'Branch not set' }}</div>
+        </div>
+        <a href="{{ url_for('jobs.opportunities') }}" class="btn btn-primary btn-sm ms-2">
+            Show Opportunities &rarr;
+        </a>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-outline-primary btn-sm">Upload Local PDF Resume</a>
-        <a href="{{ url_for('jobs.opportunities') }}" class="btn btn-primary btn-sm">Browse Jobs &amp; Apply</a>
+    <div class="text-md-end">
+        <div class="bento-greeting-title">Hey, {{ current_user.name }}</div>
+        <div class="bento-greeting-sub">Ready for your next placement drive?</div>
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<!-- Bento Top KPI Grid -->
+<div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="card kpi-card h-100">
-            <div class="card-body py-3 px-3">
-                <div class="small text-muted fw-semibold">Profile Completion</div>
-                <div class="h4 fw-bold text-primary mb-0 mt-1">{{ completion }}%</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-semibold">Current CGPA</span>
+                    <span class="badge bg-secondary">Academic</span>
+                </div>
+                <div class="h3 mb-1">{{ profile.cgpa if profile.cgpa is not none else 'N/A' }}</div>
+                <div class="small text-primary fw-semibold">Out of 10.00 scale</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card kpi-card kpi-slate h-100">
-            <div class="card-body py-3 px-3">
-                <div class="small text-muted fw-semibold">Branch &amp; Degree</div>
-                <div class="h6 fw-bold mb-0 mt-2">{{ profile.degree or 'Degree' }} &bull; {{ profile.branch or 'Not set' }}</div>
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted fw-semibold">Active Backlogs</span>
+                    <span class="badge bg-secondary">Status</span>
+                </div>
+                <div class="h3 mb-1">{{ profile.backlogs }}</div>
+                <div class="small text-muted">Eligibility verified</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card kpi-card kpi-success h-100">
-            <div class="card-body py-3 px-3">
-                <div class="small text-muted fw-semibold">Current CGPA</div>
-                <div class="h4 fw-bold mb-0 mt-1">{{ profile.cgpa if profile.cgpa is not none else 'N/A' }}</div>
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Profile Tracker</span>
+                    <span class="badge bg-primary">{{ completion }}%</span>
+                </div>
+                <div class="fw-bold small mb-1">{{ profile.graduation_year or '2026' }} Batch</div>
+                <div class="bento-dot-matrix" aria-hidden="true">
+                    {% set filled_dots = (completion // 10) %}
+                    {% for i in range(1, 11) %}
+                    <span class="bento-dot {% if i <= filled_dots %}filled{% endif %}"></span>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card kpi-card kpi-amber h-100">
-            <div class="card-body py-3 px-3">
-                <div class="small text-muted fw-semibold">Active Backlogs</div>
-                <div class="h4 fw-bold mb-0 mt-1">{{ profile.backlogs }}</div>
+        <div class="card kpi-card kpi-dark h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="small text-muted fw-semibold">Default Local PDF</div>
+                <div class="my-1">
+                    <span class="fw-bold">ATS &amp; JD Ready</span>
+                </div>
+                <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary btn-sm w-100">Upload Local PDF</a>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Bento Action Modules -->
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card h-100">
-            <div class="card-header">1. Academic Profile &amp; Resume Options</div>
-            <div class="card-body">
-                <div class="progress mb-3" style="height: 8px;" role="progressbar" aria-valuenow="{{ completion }}" aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-bar bg-dark" style="width: {{ completion }}%"></div>
-                </div>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>1. Academic Profile &amp; Resume Studio</span>
+                <span class="badge bg-secondary">2 Options</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between">
                 <p class="small text-secondary mb-3">
-                    Keep your CGPA, branch, and graduation year updated to unlock eligible placement drives. Use your uploaded local PDF resume as default or create a custom one in the Resume Builder.
+                    Keep your CGPA, branch, and graduation year updated. Choose <strong>Use Default Resume</strong> (your uploaded local PDF or auto-built profile resume) or <strong>New Resume (Builder)</strong> to craft a custom resume.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('student.profile') }}" class="btn btn-outline-primary btn-sm">Update Academic Profile</a>
+                    <a href="{{ url_for('student.profile') }}" class="btn btn-dark btn-sm">Edit Profile</a>
                     <form method="POST" action="{{ url_for('resume.use_default_resume') }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-primary btn-sm">Use Default Resume</button>
+                        <button type="submit" class="btn btn-primary btn-sm">1. Use Default Resume</button>
                     </form>
-                    <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-secondary btn-sm">New Resume (Builder)</a>
+                    <a href="{{ url_for('resume.builder', mode='new') }}" class="btn btn-outline-secondary btn-sm">2. New Resume (Builder)</a>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card h-100">
-            <div class="card-header">2. Job Matching, Applications &amp; Prep</div>
-            <div class="card-body">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>2. Activity Manager &amp; Job Matching</span>
+                <span class="badge bg-info">Live Drives</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between">
                 <p class="small text-secondary mb-3">
-                    Compare your resume skills against open company job descriptions, apply with your default local PDF or builder resume, and practice technical questions.
+                    Compare your resume against company job descriptions, inspect matched and missing skills, apply directly with your default local PDF, and practice technical interview quizzes.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('jobs.opportunities') }}" class="btn btn-primary btn-sm">Opportunities &amp; JD Match</a>
-                    <a href="{{ url_for('jobs.applications') }}" class="btn btn-outline-primary btn-sm">My Applications</a>
+                    <a href="{{ url_for('jobs.opportunities') }}" class="btn btn-primary btn-sm">Browse Jobs &amp; Match JD &rarr;</a>
+                    <a href="{{ url_for('jobs.applications') }}" class="btn btn-outline-secondary btn-sm">My Applications</a>
                     <a href="{{ url_for('jobs.interview_quiz') }}" class="btn btn-outline-secondary btn-sm">Interview Quiz</a>
                 </div>
             </div>

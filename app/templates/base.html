@@ -19,8 +19,11 @@
     <div class="app-shell">
         <aside id="app-sidebar" class="app-sidebar" aria-label="Sidebar navigation">
             <a class="sidebar-brand" href="{{ url_for('main.dashboard') }}">
-                <span class="sidebar-brand-icon">SP</span>
-                <span>{{ college_name }}</span>
+                <span class="sidebar-brand-icon">N&deg;</span>
+                <div>
+                    <div class="lh-1">{{ college_name }}</div>
+                    <div class="small fw-normal text-muted" style="font-size: 0.73rem;">Placement Dashboard</div>
+                </div>
             </a>
 
             {% set ep = request.endpoint or '' %}
@@ -82,7 +85,13 @@
                     <span class="fw-semibold small text-muted text-truncate topbar-title">Smart Placement &amp; Internship Portal</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-secondary d-none d-sm-inline">{{ current_user.name }} &bull; {{ current_user.role|title }}</span>
+                    <div class="user-pill-chip d-none d-sm-inline-flex">
+                        <span class="user-avatar-circle">{{ current_user.name[:1]|upper }}</span>
+                        <div class="lh-1 text-start">
+                            <div class="fw-bold" style="font-size: 0.78rem;">{{ current_user.name }}</div>
+                            <div class="text-muted" style="font-size: 0.68rem;">{{ current_user.role|title }}</div>
+                        </div>
+                    </div>
                     <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
@@ -114,9 +123,12 @@
     <div class="d-flex flex-column min-vh-100">
         <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-2" aria-label="Public navigation">
             <div class="container">
-                <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
-                    <span class="sidebar-brand-icon">TP</span>
-                    <span>{{ college_name }}</span>
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('main.index') }}" style="color: var(--text-primary);">
+                    <span class="sidebar-brand-icon">N&deg;</span>
+                    <div>
+                        <div class="lh-1" style="font-size: 0.95rem;">{{ college_name }}</div>
+                        <div class="text-muted fw-normal" style="font-size: 0.72rem;">Placement Dashboard</div>
+                    </div>
                 </a>
                 <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
                     <a class="nav-link px-2 small fw-semibold" href="{{ url_for('main.index') }}">Home</a>

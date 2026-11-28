@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Recruiter Dashboard - {{ college_name }}{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h1 class="h3 fw-bold mb-0">Recruiter Dashboard</h1>
-        <div class="small text-muted">
-            Company: <strong>{{ company.company_name if company else 'Set your company below when posting your first job' }}</strong>
-            {% if recruiter_profile and recruiter_profile.designation %}&bull; {{ recruiter_profile.designation }}{% endif %}
+<div class="bento-greeting-bar">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="bento-date-circle">{{ jobs|length }}</div>
+        <div>
+            <div class="fw-bold small">{{ company.company_name if company else 'Company Profile' }}</div>
+            <div class="text-muted small">{{ recruiter_profile.designation if recruiter_profile and recruiter_profile.designation else 'Recruiter Workspace' }}</div>
         </div>
+        <a href="#post-job-card" class="btn btn-primary btn-sm ms-sm-2">Post New Opening &rarr;</a>
+    </div>
+    <div class="text-md-end">
+        <div class="bento-greeting-title">Hey, {{ current_user.name }}</div>
+        <div class="bento-greeting-sub">Review applicant skill match &amp; schedule interviews!</div>
     </div>
 </div>
 
@@ -22,7 +27,7 @@
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card kpi-card kpi-slate h-100">
+        <div class="card kpi-card h-100">
             <div class="card-body py-3 px-3">
                 <div class="small text-muted fw-semibold">Total Applicants</div>
                 <div class="h4 fw-bold mb-0 mt-1">{{ applicant_cards|length }}</div>
@@ -30,15 +35,15 @@
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card kpi-card kpi-success h-100">
+        <div class="card kpi-card h-100">
             <div class="card-body py-3 px-3">
                 <div class="small text-muted fw-semibold">Students Selected</div>
-                <div class="h4 fw-bold text-success mb-0 mt-1">{{ total_selected }}</div>
+                <div class="h4 fw-bold text-primary mb-0 mt-1">{{ total_selected }}</div>
             </div>
         </div>
     </div>
     <div class="col-md-3 col-6">
-        <div class="card kpi-card kpi-amber h-100">
+        <div class="card kpi-card kpi-dark h-100">
             <div class="card-body py-3 px-3">
                 <div class="small text-muted fw-semibold">Open / Closed Jobs</div>
                 <div class="h4 fw-bold mb-0 mt-1">
@@ -50,7 +55,7 @@
 </div>
 
 <!-- 1. Post New Company Job / Internship -->
-<div class="card mb-4">
+<div id="post-job-card" class="card mb-4">
     <div class="card-header fw-bold">1. Post Company Job / Internship (Notifies All Students Automatically)</div>
     <div class="card-body">
         <form method="POST" action="{{ url_for('recruiter.post_job') }}">
